@@ -78,6 +78,17 @@ describe('App', () => {
     expect(productServiceMock.selectBackend).toHaveBeenCalledWith('quarkus');
   });
 
+  it('selects the Micronaut backend from the header', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('#backend-select');
+    select.value = 'micronaut';
+    select.dispatchEvent(new Event('change'));
+
+    expect(productServiceMock.selectBackend).toHaveBeenCalledWith('micronaut');
+  });
+
   it('refreshes products from the header button', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();

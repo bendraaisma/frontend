@@ -63,6 +63,18 @@ describe('ProductService', () => {
     expect(service.isLoading()).toBe(false);
   });
 
+  it('loads the selected Micronaut catalogue when the backend changes', () => {
+    httpMock.expectOne(environment.productsApi.springboot).flush(MOCK_PRODUCTS);
+
+    service.selectBackend('micronaut');
+
+    expect(service.backend()).toBe('micronaut');
+    expect(service.isLoading()).toBe(true);
+    httpMock.expectOne(environment.productsApi.micronaut).flush(MOCK_PRODUCTS);
+    expect(service.products()).toEqual(MOCK_PRODUCTS);
+    expect(service.isLoading()).toBe(false);
+  });
+
   it('reloads the currently selected backend when refresh is requested', () => {
     httpMock.expectOne(environment.productsApi.springboot).flush(MOCK_PRODUCTS);
 
