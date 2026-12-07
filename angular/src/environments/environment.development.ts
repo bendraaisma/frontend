@@ -4,5 +4,6 @@ export const environment = {
     quarkus: '/api/quarkus/products',
     micronaut: '/api/micronaut/products',
     django: '/api/django/products',
+    fast: '/api/fast/products',
   },
 };

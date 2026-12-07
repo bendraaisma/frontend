@@ -100,6 +100,17 @@ describe('App', () => {
     expect(productServiceMock.selectBackend).toHaveBeenCalledWith('django');
   });
 
+  it('selects the FastAPI backend from the header', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('#backend-select');
+    select.value = 'fast';
+    select.dispatchEvent(new Event('change'));
+
+    expect(productServiceMock.selectBackend).toHaveBeenCalledWith('fast');
+  });
+
   it('refreshes products from the header button', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();

@@ -30,5 +30,13 @@
     "pathRewrite": {
       "^/api/django": "/api"
     }
+  },
+  "/api/fast/**": {
+    "target": "http://localhost:8084",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/api/fast": "/api"
+    }
   }
 }

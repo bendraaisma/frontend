@@ -39,7 +39,8 @@ export class App {
       backend === 'springboot' ||
       backend === 'quarkus' ||
       backend === 'micronaut' ||
-      backend === 'django'
+      backend === 'django' ||
+      backend === 'fast'
     ) {
       this.productService.selectBackend(backend);
     }
