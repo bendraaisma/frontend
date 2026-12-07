@@ -1,24 +1,73 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
-import { catchError, of, shareReplay } from 'rxjs';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Product } from '../../models/product.model';
 
+export const PRODUCT_API_BACKENDS = [
+  { value: 'springboot', label: 'Spring Boot' },
+  { value: 'quarkus', label: 'Quarkus' },
+] as const;
+
+export type ProductApiBackend = (typeof PRODUCT_API_BACKENDS)[number]['value'];
+
+const BACKEND_LABELS: Record<ProductApiBackend, string> = {
+  springboot: 'Spring Boot',
+  quarkus: 'Quarkus',
+};
+
 /**
- * Fetches the product catalogue from the configured API endpoint.
- * The response is shared and replayed so multiple subscribers receive the
- * same cached result without triggering additional HTTP requests.
+ * Fetches the product catalogue from the selected backend and exposes its
+ * products and request status to the application.
  */
 @Injectable({
   providedIn: 'root',
 })
 export class ProductService {
   private readonly http = inject(HttpClient);
+  private activeRequest?: Subscription;
 
-  /** Emits the full product list once, then caches it for subsequent subscribers.
-   *  Falls back to an empty array if the request fails. */
-  readonly products$ = this.http.get<Product[]>(environment.productsApi).pipe(
-    shareReplay(1),
-    catchError(() => of([] as Product[])),
-  );
+  readonly backend = signal<ProductApiBackend>('springboot');
+  readonly backendLabel = computed(() => BACKEND_LABELS[this.backend()]);
+  readonly products = signal<Product[]>([]);
+  readonly isLoading = signal(true);
+  readonly error = signal<string | null>(null);
+
+  constructor() {
+    this.refresh();
+  }
+
+  /** Selects a backend and loads its catalogue. */
+  selectBackend(backend: ProductApiBackend): void {
+    if (backend === this.backend()) {
+      return;
+    }
+
+    this.backend.set(backend);
+    this.products.set([]);
+    this.refresh();
+  }
+
+  /** Reloads the catalogue from the currently selected backend. */
+  refresh(): void {
+    this.activeRequest?.unsubscribe();
+    const backend = this.backend();
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    this.activeRequest = this.http
+      .get<Product[]>(environment.productsApi[backend])
+      .subscribe({
+        next: (products) => {
+          this.products.set(products);
+          this.isLoading.set(false);
+        },
+        error: () => {
+          this.error.set(
+            `Could not load products from ${BACKEND_LABELS[backend]}. Check that the backend is running and try again.`,
+          );
+          this.isLoading.set(false);
+        },
+      });
+  }
 }

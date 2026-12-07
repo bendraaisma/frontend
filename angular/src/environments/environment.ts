@@ -1,3 +1,6 @@
 export const environment = {
-  productsApi: '/api/products',
+  productsApi: {
+    springboot: '/api/springboot/products',
+    quarkus: '/api/quarkus/products',
+  },
 };

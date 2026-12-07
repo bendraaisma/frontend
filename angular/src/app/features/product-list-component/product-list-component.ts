@@ -1,5 +1,4 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ProductService } from '../../core/services/product-service';
 import { ProductCardComponent } from '../../shared/ui/product-card-component/product-card-component';
@@ -28,7 +27,7 @@ function loadCategories(): string[] {
 /**
  * Displays the full product catalogue with search and category filtering.
  *
- * Products are fetched once via ProductService and converted to a signal.
+ * Products and request status are provided by ProductService as signals.
  * Filter state (search query and selected categories) is held in signals and
  * persisted to localStorage so selections survive a page refresh.
  * The filtered product list is derived via a computed signal that reacts
@@ -43,11 +42,11 @@ function loadCategories(): string[] {
 export class ProductListComponent {
   private readonly productService = inject(ProductService);
 
-  /** Raw product list from the API. `undefined` while the request is in flight. */
-  private readonly _products = toSignal(this.productService.products$);
-
-  /** True while the initial product fetch is still pending. */
-  readonly isLoading = computed(() => this._products() === undefined);
+  /** Raw product list and loading state from the selected backend. */
+  private readonly _products = this.productService.products;
+  readonly hasProducts = computed(() => this._products().length > 0);
+  readonly isLoading = this.productService.isLoading;
+  readonly error = this.productService.error;
 
   /** Sorted list of unique category names derived from the loaded products. */
   readonly categories = computed(() =>

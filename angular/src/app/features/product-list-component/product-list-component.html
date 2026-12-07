@@ -3,9 +3,14 @@
   <p class="page-subtitle">Browse our curated selection</p>
 </div>
 
-@if (isLoading()) {
+@if (isLoading() && !hasProducts()) {
   <p>Loading products...</p>
+} @else if (error() && !hasProducts()) {
+  <p class="load-error" role="alert">{{ error() }}</p>
 } @else {
+  @if (error()) {
+    <p class="load-error" role="alert">{{ error() }} The last loaded results remain visible.</p>
+  }
   <div class="filter-bar">
     <div class="search-wrapper">
       <input

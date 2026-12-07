@@ -1,13 +1,48 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { vi } from 'vitest';
+import { ProductService } from './core/services/product-service';
+import type { ProductApiBackend } from './core/services/product-service';
+import type { Product } from './models/product.model';
 import { App } from './app';
 
+const MOCK_PRODUCT: Product = {
+  id: 1,
+  title: 'Widget',
+  price: 9.99,
+  description: 'A widget.',
+  category: 'electronics',
+  image: 'https://example.com/widget.jpg',
+  rating: { rate: 4, count: 10 },
+};
+
 describe('App', () => {
+  const productServiceMock = {
+    backend: signal<ProductApiBackend>('springboot'),
+    products: signal<Product[]>([]),
+    isLoading: signal(false),
+    error: signal<string | null>(null),
+    backendLabel: signal('Spring Boot'),
+    selectBackend: vi.fn(),
+    refresh: vi.fn(),
+  };
+
   beforeEach(async () => {
     localStorage.clear();
+    productServiceMock.backend.set('springboot');
+    productServiceMock.products.set([]);
+    productServiceMock.isLoading.set(false);
+    productServiceMock.error.set(null);
+    productServiceMock.backendLabel.set('Spring Boot');
+    productServiceMock.selectBackend.mockClear();
+    productServiceMock.refresh.mockClear();
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        { provide: ProductService, useValue: productServiceMock },
+      ],
     }).compileComponents();
   });
 
@@ -30,6 +65,38 @@ describe('App', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement.querySelector('.ee-header__product');
     expect(el?.textContent).toContain('Product Demo');
+  });
+
+  it('selects a backend from the header and starts a refresh', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('#backend-select');
+    select.value = 'quarkus';
+    select.dispatchEvent(new Event('change'));
+
+    expect(productServiceMock.selectBackend).toHaveBeenCalledWith('quarkus');
+  });
+
+  it('refreshes products from the header button', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('.ee-header__refresh');
+    button.click();
+
+    expect(productServiceMock.refresh).toHaveBeenCalled();
+  });
+
+  it('shows the selected backend result in the header status', () => {
+    const fixture = TestBed.createComponent(App);
+    productServiceMock.products.set([MOCK_PRODUCT]);
+    productServiceMock.backend.set('quarkus');
+    productServiceMock.backendLabel.set('Quarkus');
+    fixture.detectChanges();
+
+    const status: HTMLElement = fixture.nativeElement.querySelector('.ee-header__status');
+    expect(status.textContent).toContain('1 product from Quarkus');
   });
 
   it('includes the cart component in the application shell', () => {

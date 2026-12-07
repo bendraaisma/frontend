@@ -1,7 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Product } from '../../models/product.model';
 import { ProductService } from './product-service';
@@ -41,43 +40,47 @@ describe('ProductService', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('should be created', () => {
+  it('loads the Spring Boot catalogue by default', () => {
     expect(service).toBeTruthy();
+    expect(service.backend()).toBe('springboot');
+    expect(service.isLoading()).toBe(true);
+
+    httpMock.expectOne(environment.productsApi.springboot).flush(MOCK_PRODUCTS);
+    expect(service.products()).toEqual(MOCK_PRODUCTS);
+    expect(service.isLoading()).toBe(false);
   });
 
-  describe('products$', () => {
-    it('sends a GET request to the configured products API URL', () => {
-      service.products$.subscribe();
-      const req = httpMock.expectOne(environment.productsApi);
-      expect(req.request.method).toBe('GET');
-      req.flush(MOCK_PRODUCTS);
-    });
+  it('loads the selected Quarkus catalogue when the backend changes', () => {
+    httpMock.expectOne(environment.productsApi.springboot).flush(MOCK_PRODUCTS);
 
-    it('emits the product list returned by the API', async () => {
-      const promise = firstValueFrom(service.products$);
-      httpMock.expectOne(environment.productsApi).flush(MOCK_PRODUCTS);
-      expect(await promise).toEqual(MOCK_PRODUCTS);
-    });
+    service.selectBackend('quarkus');
 
-    it('emits an empty array when the HTTP request fails', async () => {
-      const promise = firstValueFrom(service.products$);
-      httpMock.expectOne(environment.productsApi).error(new ProgressEvent('network error'));
-      expect(await promise).toEqual([]);
-    });
+    expect(service.backend()).toBe('quarkus');
+    expect(service.products()).toEqual([]);
+    expect(service.isLoading()).toBe(true);
+    httpMock.expectOne(environment.productsApi.quarkus).flush(MOCK_PRODUCTS);
+    expect(service.products()).toEqual(MOCK_PRODUCTS);
+    expect(service.isLoading()).toBe(false);
+  });
 
-    it('does not make additional HTTP requests for repeat subscribers (shareReplay)', () => {
-      let firstCount = 0;
-      let secondCount = 0;
+  it('reloads the currently selected backend when refresh is requested', () => {
+    httpMock.expectOne(environment.productsApi.springboot).flush(MOCK_PRODUCTS);
 
-      service.products$.subscribe(() => firstCount++);
-      httpMock.expectOne(environment.productsApi).flush(MOCK_PRODUCTS);
+    service.refresh();
 
-      // Second subscriber receives cached result without triggering a new request.
-      service.products$.subscribe(() => secondCount++);
-      httpMock.expectNone(environment.productsApi);
+    const request = httpMock.expectOne(environment.productsApi.springboot);
+    expect(request.request.method).toBe('GET');
+    request.flush(MOCK_PRODUCTS);
+    expect(service.products()).toEqual(MOCK_PRODUCTS);
+  });
 
-      expect(firstCount).toBe(1);
-      expect(secondCount).toBe(1);
-    });
+  it('surfaces a backend request failure and clears the loading state', () => {
+    httpMock
+      .expectOne(environment.productsApi.springboot)
+      .error(new ProgressEvent('network error'));
+
+    expect(service.isLoading()).toBe(false);
+    expect(service.error()).toContain('Spring Boot');
+    expect(service.products()).toEqual([]);
   });
 });

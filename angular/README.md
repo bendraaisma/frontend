@@ -25,7 +25,7 @@ A single-page product catalogue built with **Angular 22**. Browse products from 
 │                        Browser                              │
 │                                                             │
 │  ┌──────────────────────────────────────────────────────┐   │
-│  │  AppComponent  (app shell — navbar + router outlet)  │   │
+│  │  App shell (header backend picker + router outlet)   │   │
 │  │                                                      │   │
 │  │  ┌──────────────────────┐  ┌───────────────────────┐ │   │
 │  │  │  ProductListComponent│  │   CartComponent       │ │   │
@@ -36,23 +36,26 @@ A single-page product catalogue built with **Angular 22**. Browse products from 
 │  │  │  └────────────────┘  │  └───────────────────────┘ │   │
 │  │  │                      │                            │   │
 │  │  │  ProductService      │                            │   │
-│  │  │  (HTTP + shareReplay)│                            │   │
+│  │  │  (backend + request  │                            │   │
+│  │   status signals)    │                            │   │
 │  │  └──────────────────────┘                            │   │
 │  └──────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────┘
-          │ GET /api/products
+          │ GET /api/{springboot|quarkus}/products
           ▼
   Angular dev proxy / nginx
-          │
-          ▼
-  Spring Boot API (localhost:8080)
+      ┌───┴───────────────┐
+      ▼                   ▼
+ Spring Boot API       Quarkus API
+ localhost:8080        localhost:8081
 ```
 
-The diagram shows local development. In Docker Compose, Nginx forwards API requests to the `springboot` service on the shared Compose network.
+The header backend selector chooses which API supplies the catalogue. In Docker Compose, Nginx routes requests to the matching backend service on the shared network.
 
 ## Features
 
 - Browse products with images, prices, ratings, and review counts.
+- Switch between the Spring Boot and Quarkus APIs, refresh the catalogue, and see the selected backend's loading, result, or error status.
 - Search by product title and filter by one or more categories.
 - Expand or collapse long product descriptions.
 - Add products to a cart, adjust quantities, and see line and cart totals.
@@ -64,7 +67,7 @@ The diagram shows local development. In Docker Compose, Nginx forwards API reque
 | Concern              | Approach                                                                                                                                         |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **State management** | Angular Signals — no NgRx, no BehaviourSubject boilerplate                                                                                       |
-| **Data fetching**    | `ProductService.products$` — a single `HttpClient.get` piped through `shareReplay(1)` so all subscribers share one request                       |
+| **Data fetching**    | `ProductService` uses Angular signals for the selected backend, product list, loading state, and request errors; refreshes cancel stale requests |
 | **Persistence**      | `CartService` and `ProductListComponent` both use `effect()` to write to `localStorage` whenever state changes, and read it back on construction |
 | **Routing**          | Single route (`''` → `ProductListComponent`); nginx is configured with `try_files` so deep links work after a page reload                        |
 | **Styling**          | Global CSS custom properties (`--ee-*`) carry the Equal Experts brand tokens; each component uses `:host` scoped overrides                       |
@@ -79,7 +82,7 @@ src/
 │   ├── core/
 │   │   └── services/
 │   │       ├── cart-service.ts          # Cart state (signals + localStorage)
-│   │       └── product-service.ts       # HTTP product fetch (shareReplay)
+│   │       └── product-service.ts       # Backend selection and product fetching
 │   ├── features/
 │   │   └── product-list-component/      # Main catalogue page
 │   ├── models/
@@ -93,9 +96,9 @@ src/
 │   ├── app.routes.ts
 │   └── app.config.ts
 ├── environments/
-│   ├── environment.ts                   # API URL (/api/products)
+│   ├── environment.ts                   # Backend-specific API paths
 │   └── environment.development.ts       # Same-origin API URL for development
-├── proxy.conf.json                      # Dev-server proxy to Spring Boot
+├── proxy.conf.json                      # Dev-server proxies to both APIs
 ├── Dockerfile                           # Multi-stage production image
 ├── nginx.conf                           # SPA routing and API reverse proxy
 └── .dockerignore
@@ -110,7 +113,7 @@ src/
 | Framework        | Angular 22.3 (standalone components)             |
 | Language         | TypeScript 6.0                                   |
 | Styling          | CSS custom properties, Google Fonts (Inter)      |
-| HTTP             | Angular `HttpClient` with RxJS `shareReplay`     |
+| HTTP             | Angular `HttpClient` with backend-aware requests |
 | State            | Angular Signals (`signal`, `computed`, `effect`) |
 | Testing          | Vitest via `@angular/build:unit-test`            |
 | Serving (prod)   | nginx Alpine                                     |
@@ -120,7 +123,13 @@ src/
 
 ## Running Locally (development)
 
-**Prerequisites:** Node.js 24, npm 11, and the Spring Boot API running at `http://localhost:8080`.
+**Prerequisites:** Node.js 24, npm 11, Spring Boot at `http://localhost:8080`, and Quarkus at `http://localhost:8081`. The selector defaults to Spring Boot.
+
+From the Showcase repository root, start both APIs and PostgreSQL:
+
+```bash
+docker compose -f infrastructure/development/docker/docker-compose.yml up --build springboot quarkus
+```
 
 ```bash
 # Install dependencies
@@ -130,7 +139,7 @@ npm ci
 npm start
 ```
 
-The Angular dev server proxies `/api/**` to `http://localhost:8080`, so browser requests stay same-origin.
+The Angular dev server proxies `/api/springboot/**` to Spring Boot and `/api/quarkus/**` to Quarkus, rewriting each path to the matching backend's `/api/**` endpoint. Browser requests stay same-origin.
 
 ---
 
@@ -144,10 +153,10 @@ npm test
 npm test -- --watch=false
 ```
 
-The suite currently has 110 tests across 6 spec files, covering:
+The unit tests cover:
 
 - `CartService` — adding and changing quantities, remove/undo, totals, and localStorage persistence
-- `ProductService` — API requests, error fallback, and shared response caching
+- `ProductService` — backend selection, refresh requests, and visible API errors
 - `ProductListComponent` — loading state, search/category filtering, and filter persistence
 - `ProductCardComponent` — product rendering, ratings, add-to-cart, and expandable descriptions
 - `CartComponent` — visibility, quantity controls, totals, and remove/undo interactions
@@ -179,7 +188,7 @@ The app is available at **http://localhost:4200**. Set `ANGULAR_PORT` to change 
 docker compose -f infrastructure/development/docker/docker-compose.yml down
 ```
 
-The Dockerfile builds the production Angular bundle with Node.js 24, then copies it into an Nginx Alpine image. Nginx serves the Angular app with client-side route fallback and proxies `/api/**` to the `springboot` service over the Compose network.
+The Dockerfile builds the production Angular bundle with Node.js 24, then copies it into an Nginx Alpine image. Nginx serves the Angular app with client-side route fallback and proxies `/api/springboot/**` and `/api/quarkus/**` to their corresponding services over the Compose network.
 
 The cart and catalogue filters are browser-only state persisted in `localStorage`; they are not sent to or stored by the backend.
 
@@ -187,7 +196,7 @@ The cart and catalogue filters are browser-only state persisted in `localStorage
 
 ## Environment Configuration
 
-The frontend requests products from `/api/products` in both environments. In development, `proxy.conf.json` forwards requests to `http://localhost:8080`. In the Compose deployment, Nginx forwards them to `http://springboot:8080`.
+The frontend requests products from `/api/springboot/products` or `/api/quarkus/products`, depending on the selected backend. In development, `proxy.conf.json` forwards these paths to `localhost:8080` and `localhost:8081`. In Compose, Nginx forwards them to `springboot:8080` and `quarkus:8080`.
 
 | File                 | Used when                |
 | -------------------- | ------------------------ |
@@ -196,4 +205,4 @@ The frontend requests products from `/api/products` in both environments. In dev
 | `proxy.conf.json` | `ng serve` proxy to the local backend |
 | `nginx.conf` | Docker serving and proxying |
 
-The Spring Boot API must be reachable at `localhost:8080` when running the Angular dev server. In Docker Compose, the frontend and backend share a network and use the `springboot` service name.
+Both APIs must be reachable at their respective localhost ports when running the Angular dev server. In Docker Compose, the frontend and backends share a network and use the `springboot` and `quarkus` service names.

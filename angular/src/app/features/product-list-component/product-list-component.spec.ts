@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal, WritableSignal } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import { Subject } from 'rxjs';
 import { vi } from 'vitest';
 import { ProductService } from '../../core/services/product-service';
 import { Product } from '../../models/product.model';
@@ -39,15 +39,18 @@ const MOCK_PRODUCTS: Product[] = [
 describe('ProductListComponent', () => {
   let component: ProductListComponent;
   let fixture: ComponentFixture<ProductListComponent>;
-  let productsSubject: Subject<Product[]>;
+  let productServiceMock: {
+    products: WritableSignal<Product[]>;
+    isLoading: WritableSignal<boolean>;
+    error: WritableSignal<string | null>;
+    refresh: () => void;
+  };
 
   /** Compiles the module and creates the component. Must be called once per test. */
   async function createComponent(): Promise<void> {
     await TestBed.configureTestingModule({
       imports: [ProductListComponent],
-      providers: [
-        { provide: ProductService, useValue: { products$: productsSubject.asObservable() } },
-      ],
+      providers: [{ provide: ProductService, useValue: productServiceMock }],
     }).compileComponents();
     fixture = TestBed.createComponent(ProductListComponent);
     component = fixture.componentInstance;
@@ -57,7 +60,12 @@ describe('ProductListComponent', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    productsSubject = new Subject<Product[]>();
+    productServiceMock = {
+      products: signal<Product[]>([]),
+      isLoading: signal(true),
+      error: signal<string | null>(null),
+      refresh: vi.fn(),
+    };
   });
 
   afterEach(() => localStorage.clear());
@@ -88,7 +96,8 @@ describe('ProductListComponent', () => {
     });
 
     it('isLoading becomes false once products arrive', () => {
-      productsSubject.next(MOCK_PRODUCTS);
+      productServiceMock.products.set(MOCK_PRODUCTS);
+      productServiceMock.isLoading.set(false);
       fixture.detectChanges();
       expect(component.isLoading()).toBe(false);
     });
@@ -100,7 +109,8 @@ describe('ProductListComponent', () => {
   describe('with products loaded', () => {
     beforeEach(async () => {
       await createComponent();
-      productsSubject.next(MOCK_PRODUCTS);
+      productServiceMock.products.set(MOCK_PRODUCTS);
+      productServiceMock.isLoading.set(false);
       fixture.detectChanges();
       await fixture.whenStable();
     });

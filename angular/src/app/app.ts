@@ -1,6 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { CartComponent } from './shared/ui/cart-component/cart-component';
+import { PRODUCT_API_BACKENDS, ProductService } from './core/services/product-service';
+import type { ProductApiBackend } from './core/services/product-service';
 
 /**
  * Root application component.
@@ -13,4 +15,32 @@ import { CartComponent } from './shared/ui/cart-component/cart-component';
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
-export class App {}
+export class App {
+  private readonly productService = inject(ProductService);
+
+  readonly backendOptions = PRODUCT_API_BACKENDS;
+  readonly backend = this.productService.backend;
+  readonly isLoading = this.productService.isLoading;
+  readonly error = this.productService.error;
+  readonly statusMessage = computed(() => {
+    if (this.error()) {
+      return `${this.productService.backendLabel()} unavailable`;
+    }
+    if (this.isLoading()) {
+      return `Loading ${this.productService.backendLabel()}...`;
+    }
+    const count = this.productService.products().length;
+    return `${count} ${count === 1 ? 'product' : 'products'} from ${this.productService.backendLabel()}`;
+  });
+
+  onBackendChange(event: Event): void {
+    const backend = (event.target as HTMLSelectElement).value;
+    if (backend === 'springboot' || backend === 'quarkus') {
+      this.productService.selectBackend(backend);
+    }
+  }
+
+  refreshProducts(): void {
+    this.productService.refresh();
+  }
+}
