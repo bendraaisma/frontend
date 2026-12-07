@@ -35,7 +35,12 @@ export class App {
 
   onBackendChange(event: Event): void {
     const backend = (event.target as HTMLSelectElement).value;
-    if (backend === 'springboot' || backend === 'quarkus' || backend === 'micronaut') {
+    if (
+      backend === 'springboot' ||
+      backend === 'quarkus' ||
+      backend === 'micronaut' ||
+      backend === 'django'
+    ) {
       this.productService.selectBackend(backend);
     }
   }

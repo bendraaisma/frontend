@@ -22,5 +22,13 @@
     "pathRewrite": {
       "^/api/micronaut": "/api"
     }
+  },
+  "/api/django/**": {
+    "target": "http://localhost:8083",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/api/django": "/api"
+    }
   }
 }

@@ -75,6 +75,18 @@ describe('ProductService', () => {
     expect(service.isLoading()).toBe(false);
   });
 
+  it('loads the selected Django catalogue when the backend changes', () => {
+    httpMock.expectOne(environment.productsApi.springboot).flush(MOCK_PRODUCTS);
+
+    service.selectBackend('django');
+
+    expect(service.backend()).toBe('django');
+    expect(service.isLoading()).toBe(true);
+    httpMock.expectOne(environment.productsApi.django).flush(MOCK_PRODUCTS);
+    expect(service.products()).toEqual(MOCK_PRODUCTS);
+    expect(service.isLoading()).toBe(false);
+  });
+
   it('reloads the currently selected backend when refresh is requested', () => {
     httpMock.expectOne(environment.productsApi.springboot).flush(MOCK_PRODUCTS);
 

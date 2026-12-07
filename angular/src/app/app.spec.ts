@@ -89,6 +89,17 @@ describe('App', () => {
     expect(productServiceMock.selectBackend).toHaveBeenCalledWith('micronaut');
   });
 
+  it('selects the Django backend from the header', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('#backend-select');
+    select.value = 'django';
+    select.dispatchEvent(new Event('change'));
+
+    expect(productServiceMock.selectBackend).toHaveBeenCalledWith('django');
+  });
+
   it('refreshes products from the header button', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();

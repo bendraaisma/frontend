@@ -8,6 +8,7 @@ export const PRODUCT_API_BACKENDS = [
   { value: 'springboot', label: 'Spring Boot' },
   { value: 'quarkus', label: 'Quarkus' },
   { value: 'micronaut', label: 'Micronaut' },
+  { value: 'django', label: 'Django' },
 ] as const;
 
 export type ProductApiBackend = (typeof PRODUCT_API_BACKENDS)[number]['value'];
@@ -16,6 +17,7 @@ const BACKEND_LABELS: Record<ProductApiBackend, string> = {
   springboot: 'Spring Boot',
   quarkus: 'Quarkus',
   micronaut: 'Micronaut',
+  django: 'Django',
 };
 
 /**
