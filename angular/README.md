@@ -167,19 +167,21 @@ Output is written to `dist/angular/browser/`. Production builds use content-hash
 
 ## Docker
 
-The Angular container is part of the Showcase Compose stack. From the Showcase repository root:
+The Angular container is part of the Showcase Compose stack. To run it with the API and Garage image service, start the full stack from the Showcase repository root:
 
 ```bash
-docker compose -f infrastructure/development/docker/docker-compose.yml up --build angular
+docker compose -f infrastructure/development/docker/docker-compose.yml up --build
 ```
 
-Compose builds the image from this Angular project and starts the Angular, Spring Boot, and PostgreSQL services. The app is available at **http://localhost:4200**. Set `ANGULAR_PORT` to change the host port. Stop the stack with:
+The app is available at **http://localhost:4200**. Set `ANGULAR_PORT` to change the host port. The full-stack setup also starts Garage and imports the product image files. See the [Showcase README](../../README.md) for all service URLs and image-host troubleshooting. Stop the stack with:
 
 ```bash
 docker compose -f infrastructure/development/docker/docker-compose.yml down
 ```
 
 The Dockerfile builds the production Angular bundle with Node.js 24, then copies it into an Nginx Alpine image. Nginx serves the Angular app with client-side route fallback and proxies `/api/**` to the `springboot` service over the Compose network.
+
+The cart and catalogue filters are browser-only state persisted in `localStorage`; they are not sent to or stored by the backend.
 
 ---
 
