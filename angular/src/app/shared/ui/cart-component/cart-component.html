@@ -1,0 +1,61 @@
+<button class="cart-toggle" type="button" (click)="toggleVisibility()">
+  Cart
+  @if (items().length > 0) {
+    <span class="badge">{{ items().length }}</span>
+  }
+  <span class="chevron">{{ isVisible() ? '▲' : '▼' }}</span>
+</button>
+
+<div class="cart" [class.hidden]="!isVisible()">
+  <div class="cart-header">
+    <span>Cart</span>
+    <span class="item-count">{{ items().length }}</span>
+  </div>
+  <div class="items-scroll">
+    @if (removedItem(); as removedItem) {
+      <div class="undo-notice" aria-live="polite">
+        <span>{{ removedItem.title }} removed.</span>
+        <button type="button" class="undo-button" (click)="undoLastRemoval()">Undo</button>
+      </div>
+    }
+
+    @for (item of items(); track item.id) {
+      <div class="item">
+        <div class="item-title-row">
+          <span class="item-title" [title]="item.title">{{ item.title }}</span>
+          <button
+            type="button"
+            class="item-remove"
+            (click)="remove(item.id)"
+            aria-label="Remove item"
+          >
+            &times;
+          </button>
+        </div>
+        <div class="item-controls-row">
+          <div class="qty-stepper">
+            <button
+              type="button"
+              (click)="decrement(item.id)"
+              [disabled]="item.quantity === 1"
+              aria-label="Decrease quantity"
+            >
+              &minus;
+            </button>
+            <span>{{ item.quantity }}</span>
+            <button type="button" (click)="increment(item.id)" aria-label="Increase quantity">
+              &plus;
+            </button>
+          </div>
+          <span class="item-price">{{ lineTotal(item.price, item.quantity) | currency }}</span>
+        </div>
+      </div>
+    } @empty {
+      <p class="empty">Your cart is empty.</p>
+    }
+  </div>
+  <div class="footer-area">
+    <hr />
+    <div class="total">Total: {{ total() | currency }}</div>
+  </div>
+</div>
