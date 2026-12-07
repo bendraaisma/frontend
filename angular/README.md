@@ -1,20 +1,19 @@
 # Equal Experts — Product Demo
 
-A single-page product catalogue built with **Angular 21** as part of the Equal Experts front-end take-home exercise. Users can browse products, filter by category, search by title, and manage a persistent shopping cart.
+A single-page product catalogue built with **Angular 22**. Browse products from the Spring Boot API, filter by category, search by title, and manage a shopping cart that persists across page reloads.
 
 ---
 
 ## Table of Contents
 
 - [Architecture](#architecture)
+- [Features](#features)
 - [Project Structure](#project-structure)
 - [Tech Stack](#tech-stack)
 - [Running Locally (development)](#running-locally-development)
 - [Running Tests](#running-tests)
 - [Building for Production](#building-for-production)
 - [Docker](#docker)
-  - [Build and run with Docker Compose](#build-and-run-with-docker-compose)
-  - [Build and run with Docker directly](#build-and-run-with-docker-directly)
 - [Environment Configuration](#environment-configuration)
 
 ---
@@ -48,6 +47,17 @@ A single-page product catalogue built with **Angular 21** as part of the Equal E
           ▼
   Spring Boot API (localhost:8080)
 ```
+
+The diagram shows local development. In Docker Compose, Nginx forwards API requests to the `springboot` service on the shared Compose network.
+
+## Features
+
+- Browse products with images, prices, ratings, and review counts.
+- Search by product title and filter by one or more categories.
+- Expand or collapse long product descriptions.
+- Add products to a cart, adjust quantities, and see line and cart totals.
+- Remove a cart item and undo the most recent removal.
+- Persist cart contents and catalogue filters in `localStorage` across page reloads.
 
 ### Key design decisions
 
@@ -83,11 +93,12 @@ src/
 │   ├── app.routes.ts
 │   └── app.config.ts
 ├── environments/
-│   ├── environment.ts                   # Production API URL
-│   └── environment.development.ts
-Dockerfile
-docker-compose.yml
-nginx.conf                               # SPA-friendly nginx config
+│   ├── environment.ts                   # API URL (/api/products)
+│   └── environment.development.ts       # Same-origin API URL for development
+├── proxy.conf.json                      # Dev-server proxy to Spring Boot
+├── Dockerfile                           # Multi-stage production image
+├── nginx.conf                           # SPA routing and API reverse proxy
+└── .dockerignore
 ```
 
 ---
@@ -96,24 +107,24 @@ nginx.conf                               # SPA-friendly nginx config
 
 | Layer            | Technology                                       |
 | ---------------- | ------------------------------------------------ |
-| Framework        | Angular 21.2 (standalone components)             |
-| Language         | TypeScript 5.9                                   |
+| Framework        | Angular 22.3 (standalone components)             |
+| Language         | TypeScript 6.0                                   |
 | Styling          | CSS custom properties, Google Fonts (Inter)      |
 | HTTP             | Angular `HttpClient` with RxJS `shareReplay`     |
 | State            | Angular Signals (`signal`, `computed`, `effect`) |
 | Testing          | Vitest via `@angular/build:unit-test`            |
-| Serving (prod)   | nginx 1.27 (Alpine)                              |
+| Serving (prod)   | nginx Alpine                                     |
 | Containerisation | Docker (multi-stage build)                       |
 
 ---
 
 ## Running Locally (development)
 
-**Prerequisites:** Node.js 22+, npm 10+, and the Spring Boot API running at `http://localhost:8080`.
+**Prerequisites:** Node.js 24, npm 11, and the Spring Boot API running at `http://localhost:8080`.
 
 ```bash
 # Install dependencies
-npm install
+npm ci
 
 # Start the dev server with hot-reload at http://localhost:4200
 npm start
@@ -129,18 +140,18 @@ The Angular dev server proxies `/api/**` to `http://localhost:8080`, so browser 
 # Run all unit tests (Vitest)
 npm test
 
-# Run in watch mode
-npx ng test --watch
+# Run once (without watch mode)
+npm test -- --watch=false
 ```
 
-The suite covers 98 tests across 6 spec files:
+The suite currently has 110 tests across 6 spec files, covering:
 
-- `CartService` — add, increment, decrement, remove, total, localStorage
-- `ProductService` — HTTP GET, error fallback, shareReplay cache
-- `ProductListComponent` — loading state, search/category filtering, persistence
-- `ProductCardComponent` — rendering, rating stars, addToCart, show more/less toggle
-- `CartComponent` — visibility toggle, line total, delegation, DOM rendering
-- `AppComponent` — shell structure
+- `CartService` — adding and changing quantities, remove/undo, totals, and localStorage persistence
+- `ProductService` — API requests, error fallback, and shared response caching
+- `ProductListComponent` — loading state, search/category filtering, and filter persistence
+- `ProductCardComponent` — product rendering, ratings, add-to-cart, and expandable descriptions
+- `CartComponent` — visibility, quantity controls, totals, and remove/undo interactions
+- `AppComponent` — application shell
 
 ---
 
@@ -150,72 +161,37 @@ The suite covers 98 tests across 6 spec files:
 npm run build
 ```
 
-Output is written to `dist/product-demo/browser/`. All JS and CSS filenames include content hashes for long-term caching.
+Output is written to `dist/angular/browser/`. Production builds use content-hashed asset filenames.
 
 ---
 
 ## Docker
 
-### Build and run with Docker Compose
-
-This is the recommended way to run the production build locally.
+The Angular container is part of the Showcase Compose stack. From the Showcase repository root:
 
 ```bash
-# Build the image and start the container
-docker compose up --build
-
-# Run in the background
-docker compose up --build -d
-
-# Stop and remove the container
-docker compose down
+docker compose -f infrastructure/development/docker/docker-compose.yml up --build angular
 ```
 
-The app is available at **http://localhost:4200**.
-The Spring Boot API must be running on the Docker host at port 8080; nginx proxies `/api/**` requests to it.
-
-### Build and run with Docker directly
+Compose builds the image from this Angular project and starts the Angular, Spring Boot, and PostgreSQL services. The app is available at **http://localhost:4200**. Set `ANGULAR_PORT` to change the host port. Stop the stack with:
 
 ```bash
-# Build the image
-docker build -t product-demo .
-
-# Run the container
-docker run --add-host host.docker.internal:host-gateway -p 4200:80 product-demo
+docker compose -f infrastructure/development/docker/docker-compose.yml down
 ```
 
-### How the Docker build works
-
-The `Dockerfile` uses a **two-stage build** to keep the final image small:
-
-1. **Stage 1 (`builder`)** — Node.js 22 Alpine image. Installs npm dependencies and runs `ng build` to produce optimised static assets.
-2. **Stage 2 (`runtime`)** — nginx 1.27 Alpine image. Copies only the compiled `browser/` folder from the builder. Final image is typically **~50 MB**.
-
-`nginx.conf` configures:
-
-- `try_files $uri $uri/ /index.html` — routes all unknown paths to `index.html` so Angular's client-side router handles navigation
-- Aggressive caching (`Cache-Control: public, immutable`) for hashed asset filenames
-- gzip compression for JS, CSS, and SVG
+The Dockerfile builds the production Angular bundle with Node.js 24, then copies it into an Nginx Alpine image. Nginx serves the Angular app with client-side route fallback and proxies `/api/**` to the `springboot` service over the Compose network.
 
 ---
 
 ## Environment Configuration
 
-The frontend requests products from the same-origin path `/api/products`. The dev-server proxy is configured in `proxy.conf.json`; the production nginx proxy targets `http://host.docker.internal:8080`.
+The frontend requests products from `/api/products` in both environments. In development, `proxy.conf.json` forwards requests to `http://localhost:8080`. In the Compose deployment, Nginx forwards them to `http://springboot:8080`.
 
 | File                 | Used when                |
 | -------------------- | ------------------------ |
-| `proxy.conf.json`    | `ng serve` (development) |
-| `nginx.conf`         | Docker / production      |
+| `src/environments/environment.ts` | Production build |
+| `src/environments/environment.development.ts` | Development build |
+| `proxy.conf.json` | `ng serve` proxy to the local backend |
+| `nginx.conf` | Docker serving and proxying |
 
-The backend must be reachable at `localhost:8080` from the dev server or Docker host.
-
-## Docker
-
-From the Showcase repository root, build and start the frontend with the existing backend stack:
-
-```bash
-docker compose -f infrastructure/development/docker/docker-compose.yml up --build
-```
-
-The Angular app is available at `http://localhost:4200`. Nginx serves the production build and proxies `/api/**` to the `springboot` service on the Compose network.
+The Spring Boot API must be reachable at `localhost:8080` when running the Angular dev server. In Docker Compose, the frontend and backend share a network and use the `springboot` service name.
