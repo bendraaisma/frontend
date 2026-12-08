@@ -2,10 +2,10 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
-import { ProductService } from './core/services/product-service';
-import type { ProductApiBackend } from './core/services/product-service';
-import type { Product } from './models/product.model';
 import { App } from './app';
+import type { ProductApiBackend } from './core/services/product-service';
+import { ProductService } from './core/services/product-service';
+import type { Product } from './models/product.model';
 
 const MOCK_PRODUCT: Product = {
   id: 1,
@@ -53,11 +53,11 @@ describe('App', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('renders the Equal Experts brand name in the header', () => {
+  it('renders the Showcase brand name in the header', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement.querySelector('.ee-header__name');
-    expect(el?.textContent).toContain('Equal Experts');
+    expect(el?.textContent).toContain('Showcase');
   });
 
   it('renders the "Product Demo" label in the header', () => {

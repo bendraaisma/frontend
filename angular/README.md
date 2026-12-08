@@ -1,4 +1,4 @@
-# Equal Experts — Product Demo
+# Showcase — Product Demo
 
 A single-page product catalogue built with **Angular 22**. Choose a backend API from the header selector, browse its product catalogue, filter by category, search by title, and manage a shopping cart that persists across page reloads. The app supports Spring Boot, Quarkus, Micronaut, Django, FastAPI, ASP.NET Core, and NestJS.
 
@@ -70,7 +70,7 @@ The header backend selector chooses which API supplies the catalogue. In Docker 
 | **Data fetching**    | `ProductService` uses Angular signals for the selected backend, product list, loading state, and request errors; refreshes cancel stale requests |
 | **Persistence**      | `CartService` and `ProductListComponent` both use `effect()` to write to `localStorage` whenever state changes, and read it back on construction |
 | **Routing**          | Single route (`''` → `ProductListComponent`); nginx is configured with `try_files` so deep links work after a page reload                        |
-| **Styling**          | Global CSS custom properties (`--ee-*`) carry the Equal Experts brand tokens; each component uses `:host` scoped overrides                       |
+| **Styling**          | Global CSS custom properties (`--ee-*`) carry the Showcase brand tokens; each component uses `:host` scoped overrides                       |
 
 ---
 
