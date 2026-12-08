@@ -3,7 +3,6 @@ include:
 
 variables:
   AUTO_DEVOPS_BUILD_IMAGE_EXTRA_ARGS: ""
-  DOCKERFILE_PATH: "angular/Dockerfile"
   KUBE_INGRESS_BASE_DOMAIN: "showcase.draaisma.tech"
 
 workflow:
@@ -14,10 +13,11 @@ workflow:
     - when: never
 
 build:
-  stage: build
   image:
     name: ghcr.io/osscontainertools/kaniko:debug
     entrypoint: [""]
+  variables:
+    DOCKERFILE_PATH: "angular/Dockerfile"
   services: []
   script:
     - mkdir -p /kaniko/.docker
@@ -30,7 +30,6 @@ build:
 
 test:
   image: node:24
-  stage: test
   before_script:
     - cd angular
     - npm ci
