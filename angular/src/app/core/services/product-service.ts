@@ -10,6 +10,7 @@ export const PRODUCT_API_BACKENDS = [
   { value: 'micronaut', label: 'Micronaut' },
   { value: 'django', label: 'Django' },
   { value: 'fast', label: 'FastAPI' },
+  { value: 'aspnet', label: 'ASP.NET Core' },
 ] as const;
 
 export type ProductApiBackend = (typeof PRODUCT_API_BACKENDS)[number]['value'];
@@ -20,6 +21,7 @@ const BACKEND_LABELS: Record<ProductApiBackend, string> = {
   micronaut: 'Micronaut',
   django: 'Django',
   fast: 'FastAPI',
+  aspnet: 'ASP.NET Core',
 };
 
 /**

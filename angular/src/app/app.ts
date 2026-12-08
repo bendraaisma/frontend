@@ -40,7 +40,8 @@ export class App {
       backend === 'quarkus' ||
       backend === 'micronaut' ||
       backend === 'django' ||
-      backend === 'fast'
+      backend === 'fast' ||
+      backend === 'aspnet'
     ) {
       this.productService.selectBackend(backend);
     }

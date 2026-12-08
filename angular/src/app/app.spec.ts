@@ -111,6 +111,17 @@ describe('App', () => {
     expect(productServiceMock.selectBackend).toHaveBeenCalledWith('fast');
   });
 
+  it('selects the ASP.NET Core backend from the header', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('#backend-select');
+    select.value = 'aspnet';
+    select.dispatchEvent(new Event('change'));
+
+    expect(productServiceMock.selectBackend).toHaveBeenCalledWith('aspnet');
+  });
+
   it('refreshes products from the header button', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
