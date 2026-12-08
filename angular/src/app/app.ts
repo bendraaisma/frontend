@@ -1,8 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { CartComponent } from './shared/ui/cart-component/cart-component';
 import { PRODUCT_API_BACKENDS, ProductService } from './core/services/product-service';
-import type { ProductApiBackend } from './core/services/product-service';
+import { CartComponent } from './shared/ui/cart-component/cart-component';
 
 /**
  * Root application component.

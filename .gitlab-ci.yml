@@ -1,0 +1,59 @@
+include:
+  - template: Auto-DevOps.gitlab-ci.yml
+
+variables:
+  AUTO_DEVOPS_BUILD_IMAGE_EXTRA_ARGS: ""
+  DOCKERFILE_PATH: "angular/Dockerfile"
+  KUBE_INGRESS_BASE_DOMAIN: "showcase.draaisma.tech"
+
+workflow:
+  rules:
+    - changes:
+        - angular/**/*
+      when: always
+    - when: never
+
+build:
+  stage: build
+  image:
+    name: ghcr.io/osscontainertools/kaniko:debug
+    entrypoint: [""]
+  services: []
+  script:
+    - mkdir -p /kaniko/.docker
+    - echo "{\"auths\":{\"${CI_REGISTRY}\":{\"auth\":\"$(printf "%s:%s" "${CI_REGISTRY_USER}" "${CI_REGISTRY_PASSWORD}" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}/angular"
+      --dockerfile "${CI_PROJECT_DIR}/${DOCKERFILE_PATH}"
+      --destination "${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}"
+      --cache=true
+
+test:
+  image: node:24
+  stage: test
+  before_script:
+    - cd angular
+    - npm ci
+  script:
+    - npm test
+
+code_quality:
+  image: node:22-alpine
+  variables:
+    ESLINT_CODE_QUALITY_REPORT: "$CI_PROJECT_DIR/gl-code-quality-report.json"
+  script:
+    - cd angular
+    - npm ci
+    - npx eslint . --format gitlab
+  artifacts:
+    when: always
+    reports:
+      codequality: gl-code-quality-report.json
+    paths:
+      - gl-code-quality-report.json
+
+container_scanning:
+  variables:
+    CS_DOCKERFILE_PATH: "angular/Dockerfile"
+    CS_IMAGE: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
+    GIT_STRATEGY: fetch
