@@ -50,6 +50,31 @@ describe('ProductService', () => {
     expect(service.isLoading()).toBe(false);
   });
 
+  it('resolves relative image paths against the configured image base URL', () => {
+    httpMock
+      .expectOne(environment.productsApi.springboot)
+      .flush([{ ...MOCK_PRODUCTS[0], image: 'images/widget.jpg' }]);
+
+    expect(new URL(service.products()[0].image).pathname).toBe('/image/images/widget.jpg');
+  });
+
+  it('resolves relative image paths when the image base URL has no trailing slash', () => {
+    const originalImageBaseUrl = environment.imageBaseUrl;
+    environment.imageBaseUrl = '/image';
+
+    try {
+      httpMock
+        .expectOne(environment.productsApi.springboot)
+        .flush([{ ...MOCK_PRODUCTS[0], image: 'images/widget.jpg' }]);
+
+      expect(new URL(service.products()[0].image).pathname).toBe(
+        '/image/images/widget.jpg',
+      );
+    } finally {
+      environment.imageBaseUrl = originalImageBaseUrl;
+    }
+  });
+
   it('loads the selected Quarkus catalogue when the backend changes', () => {
     httpMock.expectOne(environment.productsApi.springboot).flush(MOCK_PRODUCTS);
 

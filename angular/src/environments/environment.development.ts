@@ -1,4 +1,5 @@
 export const environment = {
+  imageBaseUrl: '/image',
   productsApi: {
     springboot: '/api/springboot/products',
     quarkus: '/api/quarkus/products',

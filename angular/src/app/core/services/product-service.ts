@@ -65,19 +65,26 @@ export class ProductService {
     this.isLoading.set(true);
     this.error.set(null);
 
-    this.activeRequest = this.http
-      .get<Product[]>(environment.productsApi[backend])
-      .subscribe({
-        next: (products) => {
-          this.products.set(products);
-          this.isLoading.set(false);
-        },
-        error: () => {
-          this.error.set(
-            `Could not load products from ${BACKEND_LABELS[backend]}. Check that the backend is running and try again.`,
-          );
-          this.isLoading.set(false);
-        },
-      });
+    this.activeRequest = this.http.get<Product[]>(environment.productsApi[backend]).subscribe({
+      next: (products) => {
+        const imageBaseUrlValue = environment.imageBaseUrl.endsWith('/')
+          ? environment.imageBaseUrl
+          : `${environment.imageBaseUrl}/`;
+        const imageBaseUrl = new URL(imageBaseUrlValue, window.location.origin);
+        this.products.set(
+          products.map((product) => ({
+            ...product,
+            image: new URL(product.image, imageBaseUrl).toString(),
+          })),
+        );
+        this.isLoading.set(false);
+      },
+      error: () => {
+        this.error.set(
+          `Could not load products from ${BACKEND_LABELS[backend]}. Check that the backend is running and try again.`,
+        );
+        this.isLoading.set(false);
+      },
+    });
   }
 }
