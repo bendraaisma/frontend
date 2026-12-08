@@ -41,7 +41,8 @@ export class App {
       backend === 'micronaut' ||
       backend === 'django' ||
       backend === 'fast' ||
-      backend === 'aspnet'
+      backend === 'aspnet' ||
+      backend === 'nestjs'
     ) {
       this.productService.selectBackend(backend);
     }

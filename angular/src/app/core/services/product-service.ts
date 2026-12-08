@@ -11,6 +11,7 @@ export const PRODUCT_API_BACKENDS = [
   { value: 'django', label: 'Django' },
   { value: 'fast', label: 'FastAPI' },
   { value: 'aspnet', label: 'ASP.NET Core' },
+  { value: 'nestjs', label: 'NestJS' },
 ] as const;
 
 export type ProductApiBackend = (typeof PRODUCT_API_BACKENDS)[number]['value'];
@@ -22,6 +23,7 @@ const BACKEND_LABELS: Record<ProductApiBackend, string> = {
   django: 'Django',
   fast: 'FastAPI',
   aspnet: 'ASP.NET Core',
+  nestjs: 'NestJS',
 };
 
 /**

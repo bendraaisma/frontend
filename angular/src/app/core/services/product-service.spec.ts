@@ -111,6 +111,18 @@ describe('ProductService', () => {
     expect(service.isLoading()).toBe(false);
   });
 
+  it('loads the selected NestJS catalogue when the backend changes', () => {
+    httpMock.expectOne(environment.productsApi.springboot).flush(MOCK_PRODUCTS);
+
+    service.selectBackend('nestjs');
+
+    expect(service.backend()).toBe('nestjs');
+    expect(service.isLoading()).toBe(true);
+    httpMock.expectOne(environment.productsApi.nestjs).flush(MOCK_PRODUCTS);
+    expect(service.products()).toEqual(MOCK_PRODUCTS);
+    expect(service.isLoading()).toBe(false);
+  });
+
   it('reloads the currently selected backend when refresh is requested', () => {
     httpMock.expectOne(environment.productsApi.springboot).flush(MOCK_PRODUCTS);
 

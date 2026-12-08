@@ -6,5 +6,6 @@ export const environment = {
     django: '/api/django/products',
     fast: '/api/fast/products',
     aspnet: '/api/aspnet/products',
+    nestjs: '/api/nestjs/products',
   },
 };
