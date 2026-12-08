@@ -1,6 +1,6 @@
 # Equal Experts — Product Demo
 
-A single-page product catalogue built with **Angular 22**. Browse products from the Spring Boot API, filter by category, search by title, and manage a shopping cart that persists across page reloads.
+A single-page product catalogue built with **Angular 22**. Choose a backend API from the header selector, browse its product catalogue, filter by category, search by title, and manage a shopping cart that persists across page reloads. The app supports Spring Boot, Quarkus, Micronaut, Django, FastAPI, and ASP.NET Core.
 
 ---
 
@@ -98,7 +98,7 @@ src/
 ├── environments/
 │   ├── environment.ts                   # Backend-specific API paths
 │   └── environment.development.ts       # Same-origin API URL for development
-├── proxy.conf.json                      # Dev-server proxies to all five APIs
+├── proxy.conf.json                      # Dev-server proxies to all six APIs
 ├── Dockerfile                           # Multi-stage production image
 ├── nginx.conf                           # SPA routing and API reverse proxy
 └── .dockerignore
@@ -123,9 +123,9 @@ src/
 
 ## Running Locally (development)
 
-**Prerequisites:** Node.js 24, npm 11, and the backend API you want to test (Spring Boot at `http://localhost:8080`, Quarkus at `http://localhost:8081`, Micronaut at `http://localhost:8082`, Django at `http://localhost:8083`, FastAPI at `http://localhost:8084`, or ASP.NET Core at `http://localhost:8085`). The selector defaults to Spring Boot.
+**Prerequisites:** Node.js 24, npm 11, and at least one backend API running. The selector defaults to Spring Boot, but you can choose any running API: Spring Boot (`http://localhost:8080`), Quarkus (`http://localhost:8081`), Micronaut (`http://localhost:8082`), Django (`http://localhost:8083`), FastAPI (`http://localhost:8084`), or ASP.NET Core (`http://localhost:8085`).
 
-From the Showcase repository root, start the APIs and PostgreSQL:
+From the Showcase repository root, start all six APIs and PostgreSQL to make every selector option available:
 
 ```bash
 docker compose -f infrastructure/development/docker/docker-compose.yml up --build springboot quarkus micronaut django fast aspnet
