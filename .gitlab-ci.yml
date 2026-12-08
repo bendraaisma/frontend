@@ -3,11 +3,14 @@ include:
 
 variables:
   AUTO_DEVOPS_BUILD_IMAGE_EXTRA_ARGS: ""
+  KUBE_CONTEXT: "bernard/infrastructure:showcase"
   KUBE_INGRESS_BASE_DOMAIN: "showcase.draaisma.tech"
+  STAGING_ENABLED: "1"
 
 workflow:
   rules:
     - changes:
+        - .gitlab-ci.yml
         - angular/**/*
       when: always
     - when: never
@@ -25,7 +28,7 @@ build:
     - /kaniko/executor
       --context "${CI_PROJECT_DIR}/angular"
       --dockerfile "${CI_PROJECT_DIR}/${DOCKERFILE_PATH}"
-      --destination "${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}"
+      --destination "${CI_REGISTRY_IMAGE}/${CI_COMMIT_REF_SLUG}:${CI_COMMIT_SHA}"
       --cache=true
 
 test:
@@ -54,5 +57,29 @@ code_quality:
 container_scanning:
   variables:
     CS_DOCKERFILE_PATH: "angular/Dockerfile"
-    CS_IMAGE: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
+    CS_IMAGE: "$CI_REGISTRY_IMAGE/$CI_COMMIT_REF_SLUG:$CI_COMMIT_SHA"
     GIT_STRATEGY: fetch
+
+staging:
+  variables:
+    KUBE_NAMESPACE: "staging-showcase"
+    STAGING_ADDITIONAL_HOSTS: "staging.showcase.draaisma.tech"
+  environment:
+    name: staging
+    url: "http://staging.showcase.draaisma.tech"
+
+production:
+  variables:
+    KUBE_NAMESPACE: "showcase"
+    PRODUCTION_ADDITIONAL_HOSTS: "showcase.draaisma.tech"
+  environment:
+    name: production
+    url: "http://showcase.draaisma.tech"
+
+production_manual:
+  variables:
+    KUBE_NAMESPACE: "showcase"
+    PRODUCTION_ADDITIONAL_HOSTS: "showcase.draaisma.tech"
+  environment:
+    name: production
+    url: "http://showcase.draaisma.tech"
