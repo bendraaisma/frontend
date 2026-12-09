@@ -188,7 +188,7 @@ The app is available at **http://localhost:4200**. Set `ANGULAR_PORT` to change 
 docker compose -f infrastructure/development/docker/docker-compose.yml down
 ```
 
-The Dockerfile builds the production Angular bundle with Node.js 24, then copies it into an Nginx Alpine image. Nginx serves the Angular app with client-side route fallback, proxies `/image/**` to the Garage web endpoint, and proxies `/api/springboot/**`, `/api/quarkus/**`, `/api/micronaut/**`, `/api/django/**`, `/api/fast/**`, `/api/aspnet/**`, and `/api/nestjs/**` to their corresponding services over the Compose network.
+The Dockerfile builds the production Angular bundle with Node.js 24, then copies it into an Nginx Alpine image. Nginx renders `nginx.conf` at startup so it can resolve upstreams at request time instead of failing when a service name is unavailable during startup. Auto DevOps sets the Helm Service and probe ports to `80`, matching the Nginx listener. The image defaults to the Compose service names; Auto DevOps sets environment-specific Garage and API upstreams through `K8S_SECRET_*_UPSTREAM` variables.
 
 The cart and catalogue filters are browser-only state persisted in `localStorage`; they are not sent to or stored by the backend.
 
@@ -205,4 +205,4 @@ The frontend requests products from `/api/springboot/products`, `/api/quarkus/pr
 | `proxy.conf.json` | `ng serve` proxy to the local backend |
 | `nginx.conf` | Docker serving and proxying |
 
-Both Angular environment files define `imageBaseUrl` as the same-origin path `/image/`. In development, the Angular dev-server proxy forwards that path to Garage; in Docker Compose, Nginx forwards it to the `garage` service. The selected API must be reachable at its respective localhost port when running the Angular dev server. In Docker Compose, the frontend and backends share a network and use the `springboot`, `quarkus`, `micronaut`, `django`, `fast`, `aspnet`, and `nestjs` service names.
+Both Angular environment files define `imageBaseUrl` as the same-origin path `/image/`. In development, the Angular dev-server proxy forwards that path to Garage. In Compose, Nginx uses the `garage` and backend service names. In Kubernetes, Auto DevOps injects Garage and API service addresses from the environment-specific `K8S_SECRET_*_UPSTREAM` variables in `.gitlab-ci.yml`; the Garage web endpoint uses port `3902`. Update these values if service names, namespaces, or ports change. Nginx currently requests the `showcase-images` Garage bucket, so create that bucket or change its configured Host header if using another bucket name.

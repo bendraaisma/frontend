@@ -3,6 +3,7 @@ include:
 
 variables:
   AUTO_DEVOPS_BUILD_IMAGE_EXTRA_ARGS: ""
+  HELM_UPGRADE_EXTRA_ARGS: "--set service.externalPort=80 --set service.internalPort=80"
   KUBE_CONTEXT: "bernard/infrastructure:showcase"
   KUBE_INGRESS_BASE_DOMAIN: "showcase.draaisma.tech"
   STAGING_ENABLED: "1"
@@ -64,6 +65,14 @@ staging:
   variables:
     KUBE_NAMESPACE: "staging-showcase"
     STAGING_ADDITIONAL_HOSTS: "staging.showcase.draaisma.tech"
+    K8S_SECRET_GARAGE_UPSTREAM: "garage.staging-showcase.svc.cluster.local:3902"
+    K8S_SECRET_SPRINGBOOT_UPSTREAM: "springboot.staging-showcase.svc.cluster.local:8080"
+    K8S_SECRET_QUARKUS_UPSTREAM: "quarkus.staging-showcase.svc.cluster.local:8080"
+    K8S_SECRET_MICRONAUT_UPSTREAM: "micronaut.staging-showcase.svc.cluster.local:8080"
+    K8S_SECRET_DJANGO_UPSTREAM: "django.staging-showcase.svc.cluster.local:8000"
+    K8S_SECRET_FAST_UPSTREAM: "fast.staging-showcase.svc.cluster.local:8000"
+    K8S_SECRET_ASPNET_UPSTREAM: "aspnet.staging-showcase.svc.cluster.local:8080"
+    K8S_SECRET_NESTJS_UPSTREAM: "nestjs.staging-showcase.svc.cluster.local:3000"
   environment:
     name: staging
     url: "http://staging.showcase.draaisma.tech"
@@ -72,6 +81,14 @@ production:
   variables:
     KUBE_NAMESPACE: "showcase"
     PRODUCTION_ADDITIONAL_HOSTS: "showcase.draaisma.tech"
+    K8S_SECRET_GARAGE_UPSTREAM: "garage.showcase.svc.cluster.local:3902"
+    K8S_SECRET_SPRINGBOOT_UPSTREAM: "springboot.showcase.svc.cluster.local:8080"
+    K8S_SECRET_QUARKUS_UPSTREAM: "quarkus.showcase.svc.cluster.local:8080"
+    K8S_SECRET_MICRONAUT_UPSTREAM: "micronaut.showcase.svc.cluster.local:8080"
+    K8S_SECRET_DJANGO_UPSTREAM: "django.showcase.svc.cluster.local:8000"
+    K8S_SECRET_FAST_UPSTREAM: "fast.showcase.svc.cluster.local:8000"
+    K8S_SECRET_ASPNET_UPSTREAM: "aspnet.showcase.svc.cluster.local:8080"
+    K8S_SECRET_NESTJS_UPSTREAM: "nestjs.showcase.svc.cluster.local:3000"
   environment:
     name: production
     url: "http://showcase.draaisma.tech"
@@ -80,6 +97,14 @@ production_manual:
   variables:
     KUBE_NAMESPACE: "showcase"
     PRODUCTION_ADDITIONAL_HOSTS: "showcase.draaisma.tech"
+    K8S_SECRET_GARAGE_UPSTREAM: "showcase-garage.showcase.svc.cluster.local:3902"
+    K8S_SECRET_SPRINGBOOT_UPSTREAM: "springboot.showcase.svc.cluster.local:8080"
+    K8S_SECRET_QUARKUS_UPSTREAM: "quarkus.showcase.svc.cluster.local:8080"
+    K8S_SECRET_MICRONAUT_UPSTREAM: "micronaut.showcase.svc.cluster.local:8080"
+    K8S_SECRET_DJANGO_UPSTREAM: "django.showcase.svc.cluster.local:8000"
+    K8S_SECRET_FAST_UPSTREAM: "fast.showcase.svc.cluster.local:8000"
+    K8S_SECRET_ASPNET_UPSTREAM: "aspnet.showcase.svc.cluster.local:8080"
+    K8S_SECRET_NESTJS_UPSTREAM: "nestjs.showcase.svc.cluster.local:3000"
   environment:
     name: production
     url: "http://showcase.draaisma.tech"
