@@ -107,3 +107,42 @@ production_manual:
   environment:
     name: production
     url: "https://showcase.draaisma.tech"
+  rules:
+    - if: '$CI_DEPLOY_FREEZE'
+      when: never
+    - if: '($CI_KUBERNETES_ACTIVE == null || $CI_KUBERNETES_ACTIVE == "") && ($KUBECONFIG == null || $KUBECONFIG == "")'
+      when: never
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $STAGING_ENABLED'
+      when: manual
+
+"rollout 10%":
+  rules:
+    - when: never
+
+"rollout 25%":
+  rules:
+    - when: never
+
+"rollout 50%":
+  rules:
+    - when: never
+
+"rollout 100%":
+  rules:
+    - when: never
+
+"timed rollout 10%":
+  rules:
+    - when: never
+
+"timed rollout 25%":
+  rules:
+    - when: never
+
+"timed rollout 50%":
+  rules:
+    - when: never
+
+"timed rollout 100%":
+  rules:
+    - when: never
