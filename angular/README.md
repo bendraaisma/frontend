@@ -1,0 +1,208 @@
+# Showcase — Product Demo
+
+A single-page product catalogue built with **Angular 22**. Choose a backend API from the header selector, browse its product catalogue, filter by category, search by title, and manage a shopping cart that persists across page reloads. The app supports Spring Boot, Quarkus, Micronaut, Django, FastAPI, ASP.NET Core, and NestJS.
+
+---
+
+## Table of Contents
+
+- [Architecture](#architecture)
+- [Features](#features)
+- [Project Structure](#project-structure)
+- [Tech Stack](#tech-stack)
+- [Running Locally (development)](#running-locally-development)
+- [Running Tests](#running-tests)
+- [Building for Production](#building-for-production)
+- [Docker](#docker)
+- [Environment Configuration](#environment-configuration)
+
+---
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                        Browser                              │
+│                                                             │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │  App shell (header backend picker + router outlet)   │   │
+│  │                                                      │   │
+│  │  ┌──────────────────────┐  ┌───────────────────────┐ │   │
+│  │  │  ProductListComponent│  │   CartComponent       │ │   │
+│  │  │  (route: '/')        │  │   (fixed overlay)     │ │   │
+│  │  │                      │  │                       │ │   │
+│  │  │  ┌────────────────┐  │  │  CartService          │ │   │
+│  │  │  │ProductCardComp.│  │  │  (signals + lStorage) │ │   |
+│  │  │  └────────────────┘  │  └───────────────────────┘ │   │
+│  │  │                      │                            │   │
+│  │  │  ProductService      │                            │   │
+│  │  │  (backend + request  │                            │   │
+│  │   status signals)    │                            │   │
+│  │  └──────────────────────┘                            │   │
+│  └──────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
+          │ GET /api/{springboot|quarkus|micronaut|django|fast|aspnet|nestjs}/products
+          ▼
+  Angular dev proxy / nginx
+      ┌───┴───────────────┬──────────────────┬──────────────────┐
+      ▼                   ▼                  ▼                  ▼
+ Spring Boot API       Quarkus API       Micronaut API       Django API       FastAPI       ASP.NET Core       NestJS
+ localhost:8080        localhost:8081    localhost:8082      localhost:8083    localhost:8084 localhost:8085  localhost:8086
+```
+
+The header backend selector chooses which API supplies the catalogue. In Docker Compose, Nginx routes requests to the matching backend service on the shared network.
+
+## Features
+
+- Browse products with images, prices, ratings, and review counts.
+- Switch between the Spring Boot, Quarkus, Micronaut, Django, FastAPI, ASP.NET Core, and NestJS APIs, refresh the catalogue, and see the selected backend's loading, result, or error status.
+- Search by product title and filter by one or more categories.
+- Expand or collapse long product descriptions.
+- Add products to a cart, adjust quantities, and see line and cart totals.
+- Remove a cart item and undo the most recent removal.
+- Persist cart contents and catalogue filters in `localStorage` across page reloads.
+
+### Key design decisions
+
+| Concern              | Approach                                                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **State management** | Angular Signals — no NgRx, no BehaviourSubject boilerplate                                                                                       |
+| **Data fetching**    | `ProductService` uses Angular signals for the selected backend, product list, loading state, and request errors; refreshes cancel stale requests |
+| **Persistence**      | `CartService` and `ProductListComponent` both use `effect()` to write to `localStorage` whenever state changes, and read it back on construction |
+| **Routing**          | Single route (`''` → `ProductListComponent`); nginx is configured with `try_files` so deep links work after a page reload                        |
+| **Styling**          | Global CSS custom properties (`--ee-*`) carry the Showcase brand tokens; each component uses `:host` scoped overrides                       |
+
+---
+
+## Project Structure
+
+```
+src/
+├── app/
+│   ├── core/
+│   │   └── services/
+│   │       ├── cart-service.ts          # Cart state (signals + localStorage)
+│   │       └── product-service.ts       # Backend selection and product fetching
+│   ├── features/
+│   │   └── product-list-component/      # Main catalogue page
+│   ├── models/
+│   │   ├── product.model.ts
+│   │   └── cart-item.model.ts
+│   ├── shared/
+│   │   └── ui/
+│   │       ├── cart-component/          # Fixed cart overlay
+│   │       └── product-card-component/  # Individual product card
+│   ├── app.ts                           # Root component
+│   ├── app.routes.ts
+│   └── app.config.ts
+├── environments/
+│   ├── environment.ts                   # Backend-specific API paths
+│   └── environment.development.ts       # Same-origin API URL for development
+├── proxy.conf.json                      # Dev-server proxies to all seven APIs
+├── Dockerfile                           # Multi-stage production image
+├── nginx.conf                           # SPA routing and API reverse proxy
+└── .dockerignore
+```
+
+---
+
+## Tech Stack
+
+| Layer            | Technology                                       |
+| ---------------- | ------------------------------------------------ |
+| Framework        | Angular 22.3 (standalone components)             |
+| Language         | TypeScript 6.0                                   |
+| Styling          | CSS custom properties, Google Fonts (Inter)      |
+| HTTP             | Angular `HttpClient` with backend-aware requests |
+| State            | Angular Signals (`signal`, `computed`, `effect`) |
+| Testing          | Vitest via `@angular/build:unit-test`            |
+| Serving (prod)   | nginx Alpine                                     |
+| Containerisation | Docker (multi-stage build)                       |
+
+---
+
+## Running Locally (development)
+
+**Prerequisites:** Node.js 24, npm 11, and at least one backend API running. The selector defaults to Spring Boot, but you can choose any running API: Spring Boot (`http://localhost:8080`), Quarkus (`http://localhost:8081`), Micronaut (`http://localhost:8082`), Django (`http://localhost:8083`), FastAPI (`http://localhost:8084`), ASP.NET Core (`http://localhost:8085`), or NestJS (`http://localhost:8086`).
+
+From the Showcase repository root, start all seven APIs and PostgreSQL to make every selector option available:
+
+```bash
+docker compose -f infrastructure/development/docker/docker-compose.yml up --build springboot quarkus micronaut django fast aspnet nestjs
+```
+
+```bash
+# Install dependencies
+npm ci
+
+# Start the dev server with hot-reload at http://localhost:4200
+npm start
+```
+
+The Angular dev server proxies `/api/springboot/**`, `/api/quarkus/**`, `/api/micronaut/**`, `/api/django/**`, `/api/fast/**`, `/api/aspnet/**`, and `/api/nestjs/**` to their corresponding APIs, rewriting each path to the matching backend's `/api/**` endpoint. It also proxies `/image/**` to Garage. API and image requests stay same-origin; `imageBaseUrl` resolves relative image paths under `/image/`.
+
+---
+
+## Running Tests
+
+```bash
+# Run all unit tests (Vitest)
+npm test
+
+# Run once (without watch mode)
+npm test -- --watch=false
+```
+
+The unit tests cover:
+
+- `CartService` — adding and changing quantities, remove/undo, totals, and localStorage persistence
+- `ProductService` — backend selection, refresh requests, and visible API errors
+- `ProductListComponent` — loading state, search/category filtering, and filter persistence
+- `ProductCardComponent` — product rendering, ratings, add-to-cart, and expandable descriptions
+- `CartComponent` — visibility, quantity controls, totals, and remove/undo interactions
+- `AppComponent` — application shell
+
+---
+
+## Building for Production
+
+```bash
+npm run build
+```
+
+Output is written to `dist/angular/browser/`. Production builds use content-hashed asset filenames.
+
+---
+
+## Docker
+
+The Angular container is part of the Showcase Compose stack. To run it with the API and Garage image service, start the full stack from the Showcase repository root:
+
+```bash
+docker compose -f infrastructure/development/docker/docker-compose.yml up --build
+```
+
+The app is available at **http://localhost:4200**. Set `ANGULAR_PORT` to change the host port. The full-stack setup also starts Garage and imports the product image files. See the [Showcase README](../../README.md) for all service URLs and image-host troubleshooting. Stop the stack with:
+
+```bash
+docker compose -f infrastructure/development/docker/docker-compose.yml down
+```
+
+The Dockerfile builds the production Angular bundle with Node.js 24, then copies it into an Nginx Alpine image. Nginx renders `nginx.conf` at startup so it can resolve upstreams at request time instead of failing when a service name is unavailable during startup. Auto DevOps sets the Helm Service and probe ports to `80`, matching the Nginx listener. `.gitlab/auto-deploy-values.yaml` selects the `public` ingress class and the `netbrasoft-com-br` cert-manager ClusterIssuer to request TLS certificates. The image defaults to the Compose service names; Auto DevOps sets environment-specific Garage and API upstreams through `K8S_SECRET_*_UPSTREAM` variables.
+
+The cart and catalogue filters are browser-only state persisted in `localStorage`; they are not sent to or stored by the backend.
+
+---
+
+## Environment Configuration
+
+The frontend requests products from `/api/springboot/products`, `/api/quarkus/products`, `/api/micronaut/products`, `/api/django/products`, `/api/fast/products`, `/api/aspnet/products`, or `/api/nestjs/products`, depending on the selected backend. In development, `proxy.conf.json` forwards these paths to `localhost:8080` through `localhost:8086`. In Compose, Nginx forwards them to the `springboot`, `quarkus`, `micronaut`, `django`, `fast`, `aspnet`, and `nestjs` services.
+
+| File                 | Used when                |
+| -------------------- | ------------------------ |
+| `src/environments/environment.ts` | Production build |
+| `src/environments/environment.development.ts` | Development build |
+| `proxy.conf.json` | `ng serve` proxy to the local backend |
+| `nginx.conf` | Docker serving and proxying |
+
+Both Angular environment files define `imageBaseUrl` as the same-origin path `/image/`. In development, the Angular dev-server proxy forwards that path to Garage. In Compose, Nginx uses the `garage` and backend service names. In Kubernetes, Auto DevOps injects Garage and API service addresses from the environment-specific `K8S_SECRET_*_UPSTREAM` variables in `.gitlab-ci.yml`; the Garage web Service is `showcase-garage` and uses port `3902`. Update these values if service names, namespaces, or ports change. Nginx requests the `showcase-images` Garage bucket, which the infrastructure pipeline creates and populates from `infrastructure/development/docker/data`.

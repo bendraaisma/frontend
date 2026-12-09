@@ -1,0 +1,43 @@
+<header class="ee-header">
+  <div class="ee-header__inner">
+    <div class="ee-header__brand">
+      <span class="ee-header__name">Showcase</span>
+      <span class="ee-header__divider"></span>
+      <span class="ee-header__product">Product Demo</span>
+    </div>
+    <div class="ee-header__controls">
+      <label class="ee-header__backend-label" for="backend-select">Backend</label>
+      <select
+        id="backend-select"
+        class="ee-header__backend-select"
+        [value]="backend()"
+        (change)="onBackendChange($event)"
+        aria-label="Select product API backend"
+      >
+        @for (option of backendOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+      <button
+        class="ee-header__refresh"
+        type="button"
+        (click)="refreshProducts()"
+        [disabled]="isLoading()"
+        aria-label="Refresh products"
+      >
+        {{ isLoading() ? 'Refreshing...' : 'Refresh' }}
+      </button>
+      <span
+        class="ee-header__status"
+        [class.ee-header__status--error]="error()"
+        role="status"
+        aria-live="polite"
+      >
+        {{ statusMessage() }}
+      </span>
+    </div>
+  </div>
+</header>
+
+<app-cart></app-cart>
+<router-outlet />

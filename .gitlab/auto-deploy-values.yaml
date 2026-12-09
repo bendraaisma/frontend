@@ -1,0 +1,7 @@
+ingress:
+  className: public
+  tls:
+    enabled: true
+    acme: false
+  annotations:
+    cert-manager.io/cluster-issuer: netbrasoft-com-br

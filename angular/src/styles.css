@@ -1,0 +1,32 @@
+/* You can add global styles to this file, and also import other style files */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+
+:root {
+  /* Showcase brand palette */
+  --ee-navy: #001e3c;
+  --ee-navy-hover: #002f5f;
+  --ee-orange: #e8551a;
+  --ee-orange-hover: #c7441a;
+  --ee-white: #ffffff;
+  --ee-surface: #f7f9fb;
+  --ee-border: #dde2e9;
+  --ee-text: #0d1b2a;
+  --ee-text-muted: #667080;
+  --ee-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --ee-navbar-height: 3.5rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--ee-font);
+  background-color: var(--ee-surface);
+  color: var(--ee-text);
+  margin: 0;
+}

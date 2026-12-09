@@ -1,0 +1,55 @@
+<div class="page-header">
+  <h1 class="page-title">Our Products</h1>
+  <p class="page-subtitle">Browse our curated selection</p>
+</div>
+
+@if (isLoading() && !hasProducts()) {
+  <p>Loading products...</p>
+} @else if (error() && !hasProducts()) {
+  <p class="load-error" role="alert">{{ error() }}</p>
+} @else {
+  @if (error()) {
+    <p class="load-error" role="alert">{{ error() }} The last loaded results remain visible.</p>
+  }
+  <div class="filter-bar">
+    <div class="search-wrapper">
+      <input
+        class="search"
+        type="search"
+        placeholder="Search by title…"
+        [(ngModel)]="searchQuery"
+      />
+      @if (searchQuery()) {
+        <button
+          type="button"
+          class="search-clear"
+          (click)="clearSearch()"
+          aria-label="Clear search"
+        >
+          ✕
+        </button>
+      }
+    </div>
+    <div class="categories">
+      @for (cat of categories(); track cat) {
+        <button
+          type="button"
+          class="category-chip"
+          [class.active]="selectedCategories().includes(cat)"
+          (click)="toggleCategory(cat)"
+        >
+          {{ cat }}
+        </button>
+      }
+    </div>
+  </div>
+  @if (products().length === 0) {
+    <p>No products found.</p>
+  } @else {
+    <div class="grid">
+      @for (product of products(); track product.id) {
+        <app-product-card [product]="product" />
+      }
+    </div>
+  }
+}

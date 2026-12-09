@@ -1,0 +1,148 @@
+include:
+  - template: Auto-DevOps.gitlab-ci.yml
+
+variables:
+  AUTO_DEVOPS_BUILD_IMAGE_EXTRA_ARGS: ""
+  AUTO_DEVOPS_COMMON_NAME: "false"
+  HELM_UPGRADE_EXTRA_ARGS: "--set service.externalPort=80 --set service.internalPort=80"
+  KUBE_CONTEXT: "bernard/infrastructure:showcase"
+  KUBE_INGRESS_BASE_DOMAIN: "showcase.draaisma.tech"
+  STAGING_ENABLED: "1"
+
+workflow:
+  rules:
+    - changes:
+        - .gitlab-ci.yml
+        - .gitlab/auto-deploy-values.yaml
+        - angular/**/*
+      when: always
+    - when: never
+
+build:
+  image:
+    name: ghcr.io/osscontainertools/kaniko:debug
+    entrypoint: [""]
+  variables:
+    DOCKERFILE_PATH: "angular/Dockerfile"
+  services: []
+  script:
+    - mkdir -p /kaniko/.docker
+    - echo "{\"auths\":{\"${CI_REGISTRY}\":{\"auth\":\"$(printf "%s:%s" "${CI_REGISTRY_USER}" "${CI_REGISTRY_PASSWORD}" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}/angular"
+      --dockerfile "${CI_PROJECT_DIR}/${DOCKERFILE_PATH}"
+      --destination "${CI_REGISTRY_IMAGE}/${CI_COMMIT_REF_SLUG}:${CI_COMMIT_SHA}"
+      --cache=true
+
+test:
+  image: node:24
+  before_script:
+    - cd angular
+    - npm ci
+  script:
+    - npm test
+
+code_quality:
+  image: node:22-alpine
+  variables:
+    ESLINT_CODE_QUALITY_REPORT: "$CI_PROJECT_DIR/gl-code-quality-report.json"
+  script:
+    - cd angular
+    - npm ci
+    - npx eslint . --format gitlab
+  artifacts:
+    when: always
+    reports:
+      codequality: gl-code-quality-report.json
+    paths:
+      - gl-code-quality-report.json
+
+container_scanning:
+  variables:
+    CS_DOCKERFILE_PATH: "angular/Dockerfile"
+    CS_IMAGE: "$CI_REGISTRY_IMAGE/$CI_COMMIT_REF_SLUG:$CI_COMMIT_SHA"
+    GIT_STRATEGY: fetch
+
+staging:
+  variables:
+    KUBE_NAMESPACE: "staging-showcase"
+    K8S_SECRET_GARAGE_UPSTREAM: "showcase-garage.staging-showcase.svc.cluster.local:3902"
+    K8S_SECRET_SPRINGBOOT_UPSTREAM: "springboot.staging-showcase.svc.cluster.local:8080"
+    K8S_SECRET_QUARKUS_UPSTREAM: "quarkus.staging-showcase.svc.cluster.local:8080"
+    K8S_SECRET_MICRONAUT_UPSTREAM: "micronaut.staging-showcase.svc.cluster.local:8080"
+    K8S_SECRET_DJANGO_UPSTREAM: "django.staging-showcase.svc.cluster.local:8000"
+    K8S_SECRET_FAST_UPSTREAM: "fast.staging-showcase.svc.cluster.local:8000"
+    K8S_SECRET_ASPNET_UPSTREAM: "aspnet.staging-showcase.svc.cluster.local:8080"
+    K8S_SECRET_NESTJS_UPSTREAM: "nestjs.staging-showcase.svc.cluster.local:3000"
+  environment:
+    name: staging
+    url: "https://staging-showcase.draaisma.tech"
+
+production:
+  variables:
+    KUBE_NAMESPACE: "showcase"
+    K8S_SECRET_GARAGE_UPSTREAM: "showcase-garage.showcase.svc.cluster.local:3902"
+    K8S_SECRET_SPRINGBOOT_UPSTREAM: "springboot.showcase.svc.cluster.local:8080"
+    K8S_SECRET_QUARKUS_UPSTREAM: "quarkus.showcase.svc.cluster.local:8080"
+    K8S_SECRET_MICRONAUT_UPSTREAM: "micronaut.showcase.svc.cluster.local:8080"
+    K8S_SECRET_DJANGO_UPSTREAM: "django.showcase.svc.cluster.local:8000"
+    K8S_SECRET_FAST_UPSTREAM: "fast.showcase.svc.cluster.local:8000"
+    K8S_SECRET_ASPNET_UPSTREAM: "aspnet.showcase.svc.cluster.local:8080"
+    K8S_SECRET_NESTJS_UPSTREAM: "nestjs.showcase.svc.cluster.local:3000"
+  environment:
+    name: production
+    url: "https://showcase.draaisma.tech"
+
+production_manual:
+  variables:
+    KUBE_NAMESPACE: "showcase"
+    K8S_SECRET_GARAGE_UPSTREAM: "showcase-garage.showcase.svc.cluster.local:3902"
+    K8S_SECRET_SPRINGBOOT_UPSTREAM: "springboot.showcase.svc.cluster.local:8080"
+    K8S_SECRET_QUARKUS_UPSTREAM: "quarkus.showcase.svc.cluster.local:8080"
+    K8S_SECRET_MICRONAUT_UPSTREAM: "micronaut.showcase.svc.cluster.local:8080"
+    K8S_SECRET_DJANGO_UPSTREAM: "django.showcase.svc.cluster.local:8000"
+    K8S_SECRET_FAST_UPSTREAM: "fast.showcase.svc.cluster.local:8000"
+    K8S_SECRET_ASPNET_UPSTREAM: "aspnet.showcase.svc.cluster.local:8080"
+    K8S_SECRET_NESTJS_UPSTREAM: "nestjs.showcase.svc.cluster.local:3000"
+  environment:
+    name: production
+    url: "https://showcase.draaisma.tech"
+  rules:
+    - if: '$CI_DEPLOY_FREEZE'
+      when: never
+    - if: '($CI_KUBERNETES_ACTIVE == null || $CI_KUBERNETES_ACTIVE == "") && ($KUBECONFIG == null || $KUBECONFIG == "")'
+      when: never
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $STAGING_ENABLED'
+      when: manual
+
+"rollout 10%":
+  rules:
+    - when: never
+
+"rollout 25%":
+  rules:
+    - when: never
+
+"rollout 50%":
+  rules:
+    - when: never
+
+"rollout 100%":
+  rules:
+    - when: never
+
+"timed rollout 10%":
+  rules:
+    - when: never
+
+"timed rollout 25%":
+  rules:
+    - when: never
+
+"timed rollout 50%":
+  rules:
+    - when: never
+
+"timed rollout 100%":
+  rules:
+    - when: never
