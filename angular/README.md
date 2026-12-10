@@ -37,17 +37,17 @@ A single-page product catalogue built with **Angular 22**. Choose a backend API 
 │  │  │                      │                            │   │
 │  │  │  ProductService      │                            │   │
 │  │  │  (backend + request  │                            │   │
-│  │   status signals)    │                            │   │
+│  │  │   status signals)    │                            │   │
 │  │  └──────────────────────┘                            │   │
 │  └──────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────┘
           │ GET /api/{springboot|quarkus|micronaut|django|fast|aspnet|nestjs}/products
           ▼
   Angular dev proxy / nginx
-      ┌───┴───────────────┬──────────────────┬──────────────────┐
-      ▼                   ▼                  ▼                  ▼
- Spring Boot API       Quarkus API       Micronaut API       Django API       FastAPI       ASP.NET Core       NestJS
- localhost:8080        localhost:8081    localhost:8082      localhost:8083    localhost:8084 localhost:8085  localhost:8086
+      ┌───┴───────────────┬──────────────────┬──────────────────┬───────────────┬────────────────┬─────────────┐
+      ▼                   ▼                  ▼                  ▼               ▼                ▼             ▼
+ Spring Boot API       Quarkus API       Micronaut API       Django API       FastAPI        ASP.NET Core    NestJS
+ localhost:8080        localhost:8081    localhost:8082      localhost:8083   localhost:8084 localhost:8085  localhost:8086
 ```
 
 The header backend selector chooses which API supplies the catalogue. In Docker Compose, Nginx routes requests to the matching backend service on the shared network.
@@ -123,12 +123,12 @@ src/
 
 ## Running Locally (development)
 
-**Prerequisites:** Node.js 24, npm 11, and at least one backend API running. The selector defaults to Spring Boot, but you can choose any running API: Spring Boot (`http://localhost:8080`), Quarkus (`http://localhost:8081`), Micronaut (`http://localhost:8082`), Django (`http://localhost:8083`), FastAPI (`http://localhost:8084`), ASP.NET Core (`http://localhost:8085`), or NestJS (`http://localhost:8086`).
+**Prerequisites:** Node.js 24, npm 11, and at least one backend API running. The selector defaults to Spring Boot, but you can choose any running API: Spring Boot (`http://localhost:8080`), Quarkus (`http://localhost:8081`), Micronaut (`http://localhost:8082`), Django (`http://localhost:8083`), FastAPI (`http://localhost:8084`), ASP.NET Core (`http://localhost:8085`), or NestJS (`http://localhost:8086`). Backend APIs need PostgreSQL, not Garage. Garage and its image importer are needed to display product images in Angular.
 
-From the Showcase repository root, start all seven APIs and PostgreSQL to make every selector option available:
+From the Showcase repository root, start all seven APIs, PostgreSQL, Garage, and the image importer to make every selector option and product image available:
 
 ```bash
-docker compose -f infrastructure/development/docker/docker-compose.yml up --build springboot quarkus micronaut django fast aspnet nestjs
+docker compose -f infrastructure/development/docker/docker-compose.yml up --build postgres garage garage-import springboot quarkus micronaut django fast aspnet nestjs
 ```
 
 ```bash
@@ -188,7 +188,13 @@ The app is available at **http://localhost:4200**. Set `ANGULAR_PORT` to change 
 docker compose -f infrastructure/development/docker/docker-compose.yml down
 ```
 
-The Dockerfile builds the production Angular bundle with Node.js 24, then copies it into an Nginx Alpine image. Nginx renders `nginx.conf` at startup so it can resolve upstreams at request time instead of failing when a service name is unavailable during startup. Auto DevOps sets the Helm Service and probe ports to `80`, matching the Nginx listener. `.gitlab/auto-deploy-values.yaml` selects the `public` ingress class and the `netbrasoft-com-br` cert-manager ClusterIssuer to request TLS certificates. The image defaults to the Compose service names; Auto DevOps sets environment-specific Garage and API upstreams through `K8S_SECRET_*_UPSTREAM` variables.
+The Dockerfile builds the production Angular bundle with Node.js 24, then copies it into an Nginx Alpine image. Nginx renders `nginx.conf` at startup so it can resolve upstreams at request time instead of failing when a service name is unavailable during startup.
+
+## Kubernetes deployment
+
+On the default branch, Auto DevOps deploys the frontend automatically to the `staging-showcase` namespace. The `production_manual` job is a manual deployment to the `showcase` namespace. The frontend is exposed at <https://staging-showcase.draaisma.tech> and <https://showcase.draaisma.tech>. Auto DevOps sets the Helm Service and probe ports to `80`, matching the Nginx listener. `.gitlab/auto-deploy-values.yaml` selects the `public` ingress class and the `netbrasoft-com-br` cert-manager ClusterIssuer for TLS.
+
+The infrastructure pipeline must deploy PostgreSQL and Garage in the target namespace before the frontend. Auto DevOps supplies environment-specific API and Garage upstreams through the `K8S_SECRET_*_UPSTREAM` variables. Nginx routes API requests to the backend ClusterIP Services and `/image/` requests to `showcase-garage.<namespace>.svc.cluster.local:3902`. The infrastructure pipeline creates and populates the `showcase-images` bucket.
 
 The cart and catalogue filters are browser-only state persisted in `localStorage`; they are not sent to or stored by the backend.
 
