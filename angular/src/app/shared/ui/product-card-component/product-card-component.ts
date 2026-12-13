@@ -11,7 +11,7 @@ import { Product } from '../../../models/product.model';
  * - Title is clamped to 3 lines with a native tooltip showing the full text on hover.
  * - Description is clamped to 3 lines when the card is in its default (collapsed) state.
  *   A "Show more / Show less" toggle lets the user expand the card to read the full description.
- * - Responsive fixed heights adapted for mobile, tablet, and desktop breakpoints.
+ * - Responsive cards with consistently sized product images.
  */
 @Component({
   selector: 'app-product-card',
@@ -27,6 +27,7 @@ export class ProductCardComponent {
 
   /** Whether the card is in expanded mode showing the full description. */
   readonly isExpanded = signal(false);
+  readonly feedback = signal('');
 
   /**
    * Converts a numeric rating (0–5) into an array of 5 star states used to
@@ -43,6 +44,10 @@ export class ProductCardComponent {
   /** Adds this product to the cart (increments quantity if already present). */
   addToCart(): void {
     this.cart.add(this.product());
+    const quantity = this.cart
+      .items()
+      .reduce((count, item) => (item.id === this.product().id ? item.quantity : count), 0);
+    this.feedback.set(`${this.product().title} added to cart. Quantity in cart: ${quantity}.`);
   }
 
   /** Toggles the card between its collapsed and expanded description state. */

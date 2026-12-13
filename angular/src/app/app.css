@@ -1,154 +1,152 @@
-:host {
-  --cart-panel-width: 260px;
-  --cart-panel-offset: 1rem;
-}
-
 .ee-header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--ee-navbar-height, 3.5rem);
-  background: var(--ee-navy, #001e3c);
-  border-bottom: 3px solid var(--ee-orange, #e8551a);
-  z-index: 1002;
-  display: flex;
-  align-items: center;
+  background: var(--ee-navy);
+  color: #fff;
 }
 
 .ee-header__inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0.875rem clamp(1rem, 3vw, 2.5rem);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 100%;
-  padding: 0 1.5rem;
-  gap: 0.625rem;
+  gap: 1.5rem;
 }
 
 .ee-header__brand,
 .ee-header__controls {
   display: flex;
   align-items: center;
+  gap: 0.75rem;
 }
 
 .ee-header__brand {
-  gap: 0.625rem;
-}
-
-.ee-header__controls {
-  gap: 0.625rem;
+  flex-shrink: 0;
 }
 
 .ee-header__name {
-  color: #ffffff;
-  font-size: 1rem;
+  font-size: 1.125rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
 }
 
 .ee-header__divider {
-  width: 2px;
-  height: 1rem;
-  background: var(--ee-orange, #e8551a);
-  border-radius: 1px;
+  width: 3px;
+  height: 1.25rem;
+  border-radius: 2px;
+  background: var(--ee-orange);
 }
 
 .ee-header__product {
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 0.875rem;
-  font-weight: 400;
+  color: #c6d3de;
+  font-size: 0.8125rem;
 }
 
-.ee-header__backend-label,
-.ee-header__status {
-  color: rgba(255, 255, 255, 0.75);
+.ee-header__backend-label {
+  color: #d3dee7;
   font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.ee-header__backend-select,
+.ee-header__refresh {
+  min-height: 44px;
+  border: 1px solid #587084;
+  border-radius: 8px;
+  font-size: 0.8125rem;
 }
 
 .ee-header__backend-select {
-  min-height: 2rem;
-  padding: 0.25rem 1.75rem 0.25rem 0.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 4px;
-  background: #ffffff;
-  color: var(--ee-navy, #001e3c);
-  font: inherit;
+  padding: 0.4rem 0.75rem;
+  background: #fff;
+  color: var(--ee-navy);
+  font-weight: 600;
 }
 
 .ee-header__refresh {
-  min-height: 2rem;
-  padding: 0.25rem 0.75rem;
-  border: 1px solid var(--ee-orange, #e8551a);
-  border-radius: 4px;
-  background: var(--ee-orange, #e8551a);
-  color: #ffffff;
-  font: inherit;
-  font-size: 0.75rem;
-  font-weight: 600;
+  padding: 0.4rem 0.875rem;
+  background: transparent;
+  color: #fff;
   cursor: pointer;
-
-  &:hover:not(:disabled) {
-    background: var(--ee-orange-hover, #c7441a);
-  }
-
-  &:disabled {
-    cursor: wait;
-    opacity: 0.8;
-  }
 }
 
-.ee-header__backend-select:focus-visible,
-.ee-header__refresh:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 2px;
+.ee-header__refresh:hover:not(:disabled) {
+  background: #24425a;
+}
+
+.ee-header__refresh:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 .ee-header__status {
-  min-width: 10rem;
-  text-align: right;
+  color: #d3dee7;
+  font-size: 0.75rem;
 }
 
 .ee-header__status--error {
   color: #ffd2c2;
 }
 
-router-outlet + * {
+main {
   display: block;
-  padding-top: calc(var(--ee-navbar-height, 3.5rem) + 0.5rem);
-  padding-right: calc(var(--cart-panel-width) + var(--cart-panel-offset) * 2);
+  max-width: 1440px;
+  margin: 0 auto;
 }
 
-@media (max-width: 800px) {
+@media (max-width: 900px) {
   .ee-header__inner {
-    padding: 0 1rem;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
 
-  .ee-header__status {
-    display: none;
+  .ee-header__controls {
+    flex-wrap: wrap;
   }
 }
 
 @media (max-width: 560px) {
-  :host {
-    --ee-navbar-height: 6rem;
-  }
-
-  .ee-header {
-    height: var(--ee-navbar-height);
-  }
-
   .ee-header__inner {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
+    padding: 0.75rem 1rem;
   }
 
-  .ee-header__brand,
   .ee-header__controls {
+    display: contents;
+  }
+
+  .ee-header__brand {
+    grid-column: 1 / 3;
+    grid-row: 1;
+  }
+
+  app-cart {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .ee-header__backend-label {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .ee-header__backend-select {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
     width: 100%;
   }
 
-  .ee-header__controls {
-    justify-content: flex-end;
+  .ee-header__refresh {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .ee-header__status {
+    grid-column: 1 / -1;
+    grid-row: 3;
   }
 }

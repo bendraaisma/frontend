@@ -1,29 +1,41 @@
 <div class="card" [class.expanded]="isExpanded()">
-  <img [src]="product().image" [alt]="product().title" loading="lazy" />
-  <h3 [title]="product().title">{{ product().title }}</h3>
-  <div class="rating">
-    <span class="stars" [attr.aria-label]="product().rating.rate + ' out of 5 stars'">
-      @for (star of stars(product().rating.rate); track $index) {
-        <span class="star" [class.full]="star === 'full'" [class.half]="star === 'half'"
-          >&#9733;</span
-        >
-      }
-    </span>
-    <span class="vote-count">({{ product().rating.count }})</span>
+  <div class="image-wrap">
+    <img [src]="product().image" [alt]="product().title" loading="lazy" />
   </div>
-  <p class="description" [class.expanded]="isExpanded()">
-    {{ product().description }}
-  </p>
-  <button
-    type="button"
-    class="toggle"
-    [attr.aria-expanded]="isExpanded()"
-    (click)="toggleDescription()"
-  >
-    {{ isExpanded() ? 'Show less' : 'Show more' }}
-  </button>
-  <div class="footer">
-    <span class="price">{{ product().price | currency }}</span>
-    <button type="button" (click)="addToCart()">Add to Cart</button>
+  <div class="card-body">
+    <p class="category">{{ product().category }}</p>
+    <h3 [title]="product().title">{{ product().title }}</h3>
+    <div class="rating">
+      <span class="stars" [attr.aria-label]="product().rating.rate + ' out of 5 stars'">
+        @for (star of stars(product().rating.rate); track $index) {
+          <span class="star" [class.full]="star === 'full'" [class.half]="star === 'half'"
+            >&#9733;</span
+          >
+        }
+      </span>
+      <span class="vote-count">({{ product().rating.count }})</span>
+    </div>
+    <p class="description" [class.expanded]="isExpanded()">
+      {{ product().description }}
+    </p>
+    <button
+      type="button"
+      class="toggle"
+      [attr.aria-expanded]="isExpanded()"
+      (click)="toggleDescription()"
+    >
+      {{ isExpanded() ? 'Show less' : 'Show more' }}
+    </button>
+    <div class="footer">
+      <span class="price">{{ product().price | currency }}</span>
+      <button
+        type="button"
+        (click)="addToCart()"
+        [attr.aria-label]="'Add ' + product().title + ' to cart'"
+      >
+        Add to Cart
+      </button>
+    </div>
+    <span class="feedback" aria-live="polite">{{ feedback() }}</span>
   </div>
 </div>
