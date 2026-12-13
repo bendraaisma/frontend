@@ -79,6 +79,12 @@ describe('ProductListComponent', () => {
     it('should create', () => {
       expect(component).toBeTruthy();
     });
+
+    it('offers the Android debug APK download while products are loading', () => {
+      const link: HTMLAnchorElement = fixture.nativeElement.querySelector('.download-link');
+      expect(link.getAttribute('href')).toBe('/download/showcase-debug.apk');
+      expect(link.hasAttribute('download')).toBe(true);
+    });
   });
 
   // ---------------------------------------------------------------------------

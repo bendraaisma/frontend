@@ -139,7 +139,7 @@ npm ci
 npm start
 ```
 
-The Angular dev server proxies `/api/springboot/**`, `/api/quarkus/**`, `/api/micronaut/**`, `/api/django/**`, `/api/fast/**`, `/api/aspnet/**`, and `/api/nestjs/**` to their corresponding APIs, rewriting each path to the matching backend's `/api/**` endpoint. It also proxies `/image/**` to Garage. API and image requests stay same-origin; `imageBaseUrl` resolves relative image paths under `/image/`.
+The Angular dev server proxies `/api/springboot/**`, `/api/quarkus/**`, `/api/micronaut/**`, `/api/django/**`, `/api/fast/**`, `/api/aspnet/**`, and `/api/nestjs/**` to their corresponding APIs, rewriting each path to the matching backend's `/api/**` endpoint. It also proxies `/image/**` to Garage and `/download/**` to the Ionic APK service on `localhost:8087`. API and image requests stay same-origin; `imageBaseUrl` resolves relative image paths under `/image/`.
 
 ---
 
@@ -190,11 +190,15 @@ docker compose -f infrastructure/development/docker/docker-compose.yml down
 
 The Dockerfile builds the production Angular bundle with Node.js 24, then copies it into an Nginx Alpine image. Nginx renders `nginx.conf` at startup so it can resolve upstreams at request time instead of failing when a service name is unavailable during startup.
 
+The storefront links to `/download/showcase-debug.apk`, proxied to the `ionic-apk` service. This is a debug APK, not a production release; see the [Ionic README](../../mobile/ionic/README.md#docker-debug-apk-download) for build and signing limitations.
+
 ## Kubernetes deployment
 
 On the default branch, Auto DevOps deploys the frontend automatically to the `staging-showcase` namespace. The `production_manual` job is a manual deployment to the `showcase` namespace. The frontend is exposed at <https://staging-showcase.draaisma.tech> and <https://showcase.draaisma.tech>. Auto DevOps sets the Helm Service and probe ports to `80`, matching the Nginx listener. `.gitlab/auto-deploy-values.yaml` selects the `public` ingress class and the `netbrasoft-com-br` cert-manager ClusterIssuer for TLS.
 
 The infrastructure pipeline must deploy PostgreSQL and Garage in the target namespace before the frontend. Auto DevOps supplies environment-specific API and Garage upstreams through the `K8S_SECRET_*_UPSTREAM` variables. Nginx routes API requests to the backend ClusterIP Services and `/image/` requests to `showcase-garage.<namespace>.svc.cluster.local:3902`. The infrastructure pipeline creates and populates the `showcase-images` bucket.
+
+The APK download additionally requires the mobile pipeline's `ionic-apk` Service on port `80` in the frontend namespace. The frontend pipeline sets `K8S_SECRET_APK_UPSTREAM` to the Service's fully qualified Kubernetes DNS name for each environment. Nginx's runtime resolver does not apply Kubernetes DNS search domains, so a short service name is insufficient here. The Docker default `ionic-apk:80` remains suitable for Compose. The download returns an error when the Service is unavailable.
 
 The cart and catalogue filters are browser-only state persisted in `localStorage`; they are not sent to or stored by the backend.
 

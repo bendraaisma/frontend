@@ -22,6 +22,19 @@
   font-size: 0.9375rem;
 }
 
+.download-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #a53e14;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.download-link:hover {
+  color: var(--ee-navy);
+}
+
 .filter-bar {
   display: flex;
   flex-wrap: wrap;

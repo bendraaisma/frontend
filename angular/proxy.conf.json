@@ -1,4 +1,9 @@
 {
+  "/download/**": {
+    "target": "http://localhost:8087",
+    "secure": false,
+    "changeOrigin": true
+  },
   "/image/**": {
     "target": "http://showcase-images.web.garage.localhost:3902",
     "secure": false,
