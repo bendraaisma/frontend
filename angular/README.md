@@ -14,6 +14,7 @@ A single-page product catalogue built with **Angular 22**. Choose a backend API 
 - [Running Tests](#running-tests)
 - [Building for Production](#building-for-production)
 - [Docker](#docker)
+- [Kubernetes deployment](#kubernetes-deployment)
 - [Environment Configuration](#environment-configuration)
 
 ---
@@ -29,7 +30,7 @@ A single-page product catalogue built with **Angular 22**. Choose a backend API 
 │  │                                                      │   │
 │  │  ┌──────────────────────┐  ┌───────────────────────┐ │   │
 │  │  │  ProductListComponent│  │   CartComponent       │ │   │
-│  │  │  (route: '/')        │  │   (fixed overlay)     │ │   │
+│  │  │  (route: '/')        │  │   (modal drawer)      │ │   │
 │  │  │                      │  │                       │ │   │
 │  │  │  ┌────────────────┐  │  │  CartService          │ │   │
 │  │  │  │ProductCardComp.│  │  │  (signals + lStorage) │ │   |
@@ -57,7 +58,7 @@ The header backend selector chooses which API supplies the catalogue. In Docker 
 - Browse products with images, prices, ratings, and review counts.
 - Switch between the Spring Boot, Quarkus, Micronaut, Django, FastAPI, ASP.NET Core, and NestJS APIs, refresh the catalogue, and see the selected backend's loading, result, or error status.
 - Search by product title and filter by one or more categories.
-- Expand or collapse long product descriptions.
+- Show product descriptions in up to three lines, with an option to expand or collapse them.
 - Add products to a cart, adjust quantities, and see line and cart totals.
 - Remove a cart item and undo the most recent removal.
 - Persist cart contents and catalogue filters in `localStorage` across page reloads.
@@ -90,18 +91,18 @@ src/
 │   │   └── cart-item.model.ts
 │   ├── shared/
 │   │   └── ui/
-│   │       ├── cart-component/          # Fixed cart overlay
+│   │       ├── cart-component/          # Modal cart drawer
 │   │       └── product-card-component/  # Individual product card
 │   ├── app.ts                           # Root component
 │   ├── app.routes.ts
 │   └── app.config.ts
 ├── environments/
 │   ├── environment.ts                   # Backend-specific API paths
-│   └── environment.development.ts       # Same-origin API URL for development
-├── proxy.conf.json                      # Dev-server proxies to all seven APIs
-├── Dockerfile                           # Multi-stage production image
-├── nginx.conf                           # SPA routing and API reverse proxy
-└── .dockerignore
+│   └── environment.development.ts       # Same-origin API URLs for development
+proxy.conf.json                          # Dev-server proxies to APIs, images, and APK
+Dockerfile                               # Multi-stage production image
+nginx.conf                               # SPA routing and reverse proxy
+.dockerignore
 ```
 
 ---
@@ -132,6 +133,8 @@ docker compose -f infrastructure/development/docker/docker-compose.yml up --buil
 ```
 
 ```bash
+cd frontend/angular
+
 # Install dependencies
 npm ci
 
@@ -139,18 +142,15 @@ npm ci
 npm start
 ```
 
-The Angular dev server proxies `/api/springboot/**`, `/api/quarkus/**`, `/api/micronaut/**`, `/api/django/**`, `/api/fast/**`, `/api/aspnet/**`, and `/api/nestjs/**` to their corresponding APIs, rewriting each path to the matching backend's `/api/**` endpoint. It also proxies `/image/**` to Garage and `/download/**` to the Ionic APK service on `localhost:8087`. API and image requests stay same-origin; `imageBaseUrl` resolves relative image paths under `/image/`.
+The Angular dev server proxies `/api/springboot/**`, `/api/quarkus/**`, `/api/micronaut/**`, `/api/django/**`, `/api/fast/**`, `/api/aspnet/**`, and `/api/nestjs/**` to their corresponding APIs, rewriting each path to the matching backend's `/api/**` endpoint. It also proxies `/image/**` to Garage and `/download/**` to the Ionic APK service on `localhost:8087`. Start `ionic-apk` separately in Compose if the download is needed during development. API and image requests stay same-origin; `imageBaseUrl` resolves relative image paths under `/image/`.
 
 ---
 
 ## Running Tests
 
 ```bash
-# Run all unit tests (Vitest)
+# Run all unit tests once (Vitest)
 npm test
-
-# Run once (without watch mode)
-npm test -- --watch=false
 ```
 
 The unit tests cover:
