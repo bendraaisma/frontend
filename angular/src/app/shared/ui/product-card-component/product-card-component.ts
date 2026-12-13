@@ -1,13 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import {
-  afterNextRender,
-  Component,
-  ElementRef,
-  inject,
-  input,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { CartService } from '../../../core/services/cart-service';
 import { Product } from '../../../models/product.model';
 
@@ -18,8 +10,7 @@ import { Product } from '../../../models/product.model';
  * - Shows the product image, title, description, price, and an "Add to Cart" button.
  * - Title is clamped to 3 lines with a native tooltip showing the full text on hover.
  * - Description is clamped to 3 lines when the card is in its default (collapsed) state.
- *   A "Show more / Show less" toggle appears when the text overflows, allowing the
- *   user to expand the card to read the full description.
+ *   A "Show more / Show less" toggle lets the user expand the card to read the full description.
  * - Responsive fixed heights adapted for mobile, tablet, and desktop breakpoints.
  */
 @Component({
@@ -31,28 +22,11 @@ import { Product } from '../../../models/product.model';
 export class ProductCardComponent {
   private readonly cart = inject(CartService);
 
-  /** Reference to the description paragraph used to detect text overflow. */
-  private readonly descriptionRef = viewChild<ElementRef<HTMLParagraphElement>>('descriptionRef');
-
   /** The product data passed in by the parent component. */
   readonly product = input.required<Product>();
 
-  /** Whether the description text is visually truncated (overflows its clamped height). */
-  readonly isClamped = signal(false);
-
   /** Whether the card is in expanded mode showing the full description. */
   readonly isExpanded = signal(false);
-
-  constructor() {
-    // After the first render, check whether the description paragraph has been
-    // clamped by comparing its scrollable height to its visible height.
-    afterNextRender(() => {
-      const el = this.descriptionRef()?.nativeElement;
-      if (el) {
-        this.isClamped.set(el.scrollHeight > el.clientHeight);
-      }
-    });
-  }
 
   /**
    * Converts a numeric rating (0–5) into an array of 5 star states used to

@@ -2,8 +2,8 @@
   --card-border-color: var(--ee-border, #dde2e9);
   --card-radius: 8px;
   --card-padding: 1rem;
-  --card-gap: 0.75rem;
-  --card-height: 390px;
+  --card-gap: 0.5rem;
+  --card-height: 410px;
   --img-height: 160px;
   --img-radius: 6px;
   --description-lines: 3;
@@ -18,14 +18,14 @@
 
 @media (min-width: 640px) {
   :host {
-    --card-height: 420px;
+    --card-height: 430px;
     --img-height: 180px;
   }
 }
 
 @media (min-width: 1024px) {
   :host {
-    --card-height: 400px;
+    --card-height: 420px;
     --img-height: 170px;
   }
 }
@@ -112,6 +112,8 @@
     font-size: 0.8125rem;
     line-height: 1.55;
     color: var(--description-color);
+    flex-shrink: 0;
+    margin: 0;
     display: -webkit-box;
     -webkit-line-clamp: var(--description-lines);
     -webkit-box-orient: vertical;
