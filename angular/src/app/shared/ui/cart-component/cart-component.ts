@@ -1,9 +1,9 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { CartService } from '../../../core/services/cart-service';
 
 /**
- * Fixed-position shopping cart panel displayed on top of the product list.
+ * Shopping cart drawer displayed above the product list.
  *
  * Features:
  * - Toggle button to show or hide the cart panel.
@@ -34,7 +34,13 @@ export class CartComponent {
   readonly removedItem = computed(() => this.pendingUndo()?.item ?? null);
 
   /** Controls whether the cart panel is visible or hidden. */
-  readonly isVisible = signal(true);
+  readonly isVisible = signal(false);
+
+  readonly itemCount = computed(() =>
+    this.items().reduce((count, item) => count + item.quantity, 0),
+  );
+
+  private readonly drawer = viewChild.required<ElementRef<HTMLDialogElement>>('drawer');
 
   /** Calculates the line total for a single cart item (price × quantity). */
   lineTotal(price: number, quantity: number): number {
@@ -63,6 +69,20 @@ export class CartComponent {
 
   /** Shows or hides the cart panel. */
   toggleVisibility(): void {
-    this.isVisible.update((v) => !v);
+    if (this.isVisible()) {
+      this.close();
+    } else {
+      this.drawer().nativeElement.showModal();
+      this.isVisible.set(true);
+    }
+  }
+
+  close(): void {
+    this.drawer().nativeElement.close();
+    this.isVisible.set(false);
+  }
+
+  onClose(): void {
+    this.isVisible.set(false);
   }
 }

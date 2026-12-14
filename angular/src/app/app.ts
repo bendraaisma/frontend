@@ -5,7 +5,7 @@ import { CartComponent } from './shared/ui/cart-component/cart-component';
 
 /**
  * Root application component.
- * Renders the top navigation bar (via app.html), the persistent cart panel,
+ * Renders the top navigation bar (via app.html), the cart drawer,
  * and the router outlet which loads the active route's component.
  */
 @Component({

@@ -41,6 +41,13 @@ describe('CartComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
     await fixture.whenStable();
+    const dialog: HTMLDialogElement = fixture.nativeElement.querySelector('dialog');
+    Object.defineProperty(dialog, 'showModal', {
+      value: () => dialog.setAttribute('open', ''),
+    });
+    Object.defineProperty(dialog, 'close', {
+      value: () => dialog.removeAttribute('open'),
+    });
   });
 
   afterEach(() => localStorage.clear());
@@ -50,21 +57,21 @@ describe('CartComponent', () => {
   });
 
   describe('isVisible', () => {
-    it('is true by default', () => {
-      expect(component.isVisible()).toBe(true);
+    it('is false by default', () => {
+      expect(component.isVisible()).toBe(false);
     });
   });
 
   describe('toggleVisibility()', () => {
-    it('hides the cart panel', () => {
-      component.toggleVisibility();
-      expect(component.isVisible()).toBe(false);
-    });
-
-    it('shows the panel again when called a second time', () => {
-      component.toggleVisibility();
+    it('opens the cart drawer', () => {
       component.toggleVisibility();
       expect(component.isVisible()).toBe(true);
+    });
+
+    it('closes the drawer when called a second time', () => {
+      component.toggleVisibility();
+      component.toggleVisibility();
+      expect(component.isVisible()).toBe(false);
     });
 
     it('is triggered by clicking the toggle button', () => {
@@ -72,7 +79,7 @@ describe('CartComponent', () => {
         By.css('.cart-toggle'),
       ).nativeElement;
       toggle.click();
-      expect(component.isVisible()).toBe(false);
+      expect(component.isVisible()).toBe(true);
     });
   });
 
@@ -125,8 +132,10 @@ describe('CartComponent', () => {
       expect(text).toContain('Your cart is empty.');
     });
 
-    it('hides the badge when the cart is empty', () => {
-      expect(fixture.debugElement.query(By.css('.badge'))).toBeNull();
+    it('shows zero items when the cart is empty', () => {
+      expect(fixture.debugElement.query(By.css('.badge')).nativeElement.textContent.trim()).toBe(
+        '0',
+      );
     });
 
     it('renders a row for each item in the cart', () => {
@@ -166,16 +175,15 @@ describe('CartComponent', () => {
       expect(badge.textContent?.trim()).toBe('2');
     });
 
-    it('applies the "hidden" class to the cart panel when isVisible is false', () => {
-      component.toggleVisibility();
-      fixture.detectChanges();
-      const panel = fixture.debugElement.query(By.css('.cart'));
-      expect(panel.classes['hidden']).toBe(true);
+    it('keeps the drawer closed initially', () => {
+      const panel: HTMLDialogElement = fixture.nativeElement.querySelector('.cart');
+      expect(panel.open).toBe(false);
     });
 
-    it('does not apply the "hidden" class when isVisible is true', () => {
-      const panel = fixture.debugElement.query(By.css('.cart'));
-      expect(panel.classes['hidden']).toBeFalsy();
+    it('opens the drawer when selected', () => {
+      component.toggleVisibility();
+      const panel: HTMLDialogElement = fixture.nativeElement.querySelector('.cart');
+      expect(panel.open).toBe(true);
     });
 
     it('shows an inline undo notice after removing an item', () => {
@@ -185,7 +193,7 @@ describe('CartComponent', () => {
       fixture.detectChanges();
 
       const notice: HTMLElement = fixture.debugElement.query(By.css('.undo-notice')).nativeElement;
-      expect(notice.textContent).toContain(`${PRODUCT_A.title} removed.`);
+      expect(notice.textContent).toContain(`${PRODUCT_A.title} removed from cart.`);
       expect(notice.textContent).toContain('Undo');
     });
 
@@ -218,7 +226,7 @@ describe('CartComponent', () => {
 
       const badge: HTMLElement = fixture.debugElement.query(By.css('.badge')).nativeElement;
       const total: HTMLElement = fixture.debugElement.query(By.css('.total')).nativeElement;
-      expect(badge.textContent?.trim()).toBe('1');
+      expect(badge.textContent?.trim()).toBe('2');
       expect(total.textContent).toContain('$20.00');
     });
   });
@@ -231,7 +239,9 @@ describe('CartComponent', () => {
 
     it('clicking the increment button calls CartService.increment', () => {
       const spy = vi.spyOn(cartService, 'increment');
-      const incrementBtn = fixture.debugElement.query(By.css('[aria-label="Increase quantity"]'));
+      const incrementBtn = fixture.debugElement.query(
+        By.css('[aria-label="Increase Widget A quantity"]'),
+      );
       incrementBtn.triggerEventHandler('click', null);
       expect(spy).toHaveBeenCalledWith(PRODUCT_A.id);
       expect(spy).toHaveBeenCalledOnce();

@@ -11,6 +11,7 @@ RUN npm run build
 FROM nginx:alpine AS runtime
 
 ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1 \
+    APK_UPSTREAM=ionic-apk:80 \
     GARAGE_UPSTREAM=garage:3902 \
     SPRINGBOOT_UPSTREAM=springboot:8080 \
     QUARKUS_UPSTREAM=quarkus:8080 \

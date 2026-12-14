@@ -14,6 +14,7 @@ A single-page product catalogue built with **Angular 22**. Choose a backend API 
 - [Running Tests](#running-tests)
 - [Building for Production](#building-for-production)
 - [Docker](#docker)
+- [Kubernetes deployment](#kubernetes-deployment)
 - [Environment Configuration](#environment-configuration)
 
 ---
@@ -29,7 +30,7 @@ A single-page product catalogue built with **Angular 22**. Choose a backend API 
 │  │                                                      │   │
 │  │  ┌──────────────────────┐  ┌───────────────────────┐ │   │
 │  │  │  ProductListComponent│  │   CartComponent       │ │   │
-│  │  │  (route: '/')        │  │   (fixed overlay)     │ │   │
+│  │  │  (route: '/')        │  │   (modal drawer)      │ │   │
 │  │  │                      │  │                       │ │   │
 │  │  │  ┌────────────────┐  │  │  CartService          │ │   │
 │  │  │  │ProductCardComp.│  │  │  (signals + lStorage) │ │   |
@@ -37,17 +38,17 @@ A single-page product catalogue built with **Angular 22**. Choose a backend API 
 │  │  │                      │                            │   │
 │  │  │  ProductService      │                            │   │
 │  │  │  (backend + request  │                            │   │
-│  │   status signals)    │                            │   │
+│  │  │   status signals)    │                            │   │
 │  │  └──────────────────────┘                            │   │
 │  └──────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────┘
           │ GET /api/{springboot|quarkus|micronaut|django|fast|aspnet|nestjs}/products
           ▼
   Angular dev proxy / nginx
-      ┌───┴───────────────┬──────────────────┬──────────────────┐
-      ▼                   ▼                  ▼                  ▼
- Spring Boot API       Quarkus API       Micronaut API       Django API       FastAPI       ASP.NET Core       NestJS
- localhost:8080        localhost:8081    localhost:8082      localhost:8083    localhost:8084 localhost:8085  localhost:8086
+      ┌───┴───────────────┬──────────────────┬──────────────────┬───────────────┬────────────────┬─────────────┐
+      ▼                   ▼                  ▼                  ▼               ▼                ▼             ▼
+ Spring Boot API       Quarkus API       Micronaut API       Django API       FastAPI        ASP.NET Core    NestJS
+ localhost:8080        localhost:8081    localhost:8082      localhost:8083   localhost:8084 localhost:8085  localhost:8086
 ```
 
 The header backend selector chooses which API supplies the catalogue. In Docker Compose, Nginx routes requests to the matching backend service on the shared network.
@@ -57,7 +58,7 @@ The header backend selector chooses which API supplies the catalogue. In Docker 
 - Browse products with images, prices, ratings, and review counts.
 - Switch between the Spring Boot, Quarkus, Micronaut, Django, FastAPI, ASP.NET Core, and NestJS APIs, refresh the catalogue, and see the selected backend's loading, result, or error status.
 - Search by product title and filter by one or more categories.
-- Expand or collapse long product descriptions.
+- Show product descriptions in up to three lines, with an option to expand or collapse them.
 - Add products to a cart, adjust quantities, and see line and cart totals.
 - Remove a cart item and undo the most recent removal.
 - Persist cart contents and catalogue filters in `localStorage` across page reloads.
@@ -90,18 +91,18 @@ src/
 │   │   └── cart-item.model.ts
 │   ├── shared/
 │   │   └── ui/
-│   │       ├── cart-component/          # Fixed cart overlay
+│   │       ├── cart-component/          # Modal cart drawer
 │   │       └── product-card-component/  # Individual product card
 │   ├── app.ts                           # Root component
 │   ├── app.routes.ts
 │   └── app.config.ts
 ├── environments/
 │   ├── environment.ts                   # Backend-specific API paths
-│   └── environment.development.ts       # Same-origin API URL for development
-├── proxy.conf.json                      # Dev-server proxies to all seven APIs
-├── Dockerfile                           # Multi-stage production image
-├── nginx.conf                           # SPA routing and API reverse proxy
-└── .dockerignore
+│   └── environment.development.ts       # Same-origin API URLs for development
+proxy.conf.json                          # Dev-server proxies to APIs, images, and APK
+Dockerfile                               # Multi-stage production image
+nginx.conf                               # SPA routing and reverse proxy
+.dockerignore
 ```
 
 ---
@@ -123,15 +124,17 @@ src/
 
 ## Running Locally (development)
 
-**Prerequisites:** Node.js 24, npm 11, and at least one backend API running. The selector defaults to Spring Boot, but you can choose any running API: Spring Boot (`http://localhost:8080`), Quarkus (`http://localhost:8081`), Micronaut (`http://localhost:8082`), Django (`http://localhost:8083`), FastAPI (`http://localhost:8084`), ASP.NET Core (`http://localhost:8085`), or NestJS (`http://localhost:8086`).
+**Prerequisites:** Node.js 24, npm 11, and at least one backend API running. The selector defaults to Spring Boot, but you can choose any running API: Spring Boot (`http://localhost:8080`), Quarkus (`http://localhost:8081`), Micronaut (`http://localhost:8082`), Django (`http://localhost:8083`), FastAPI (`http://localhost:8084`), ASP.NET Core (`http://localhost:8085`), or NestJS (`http://localhost:8086`). Backend APIs need PostgreSQL, not Garage. Garage and its image importer are needed to display product images in Angular.
 
-From the Showcase repository root, start all seven APIs and PostgreSQL to make every selector option available:
+From the Showcase repository root, start all seven APIs, PostgreSQL, Garage, and the image importer to make every selector option and product image available:
 
 ```bash
-docker compose -f infrastructure/development/docker/docker-compose.yml up --build springboot quarkus micronaut django fast aspnet nestjs
+docker compose -f infrastructure/development/docker/docker-compose.yml up --build postgres garage garage-import springboot quarkus micronaut django fast aspnet nestjs
 ```
 
 ```bash
+cd frontend/angular
+
 # Install dependencies
 npm ci
 
@@ -139,18 +142,15 @@ npm ci
 npm start
 ```
 
-The Angular dev server proxies `/api/springboot/**`, `/api/quarkus/**`, `/api/micronaut/**`, `/api/django/**`, `/api/fast/**`, `/api/aspnet/**`, and `/api/nestjs/**` to their corresponding APIs, rewriting each path to the matching backend's `/api/**` endpoint. It also proxies `/image/**` to Garage. API and image requests stay same-origin; `imageBaseUrl` resolves relative image paths under `/image/`.
+The Angular dev server proxies `/api/springboot/**`, `/api/quarkus/**`, `/api/micronaut/**`, `/api/django/**`, `/api/fast/**`, `/api/aspnet/**`, and `/api/nestjs/**` to their corresponding APIs, rewriting each path to the matching backend's `/api/**` endpoint. It also proxies `/image/**` to Garage and `/download/**` to the Ionic APK service on `localhost:8087`. Start `ionic-apk` separately in Compose if the download is needed during development. API and image requests stay same-origin; `imageBaseUrl` resolves relative image paths under `/image/`.
 
 ---
 
 ## Running Tests
 
 ```bash
-# Run all unit tests (Vitest)
+# Run all unit tests once (Vitest)
 npm test
-
-# Run once (without watch mode)
-npm test -- --watch=false
 ```
 
 The unit tests cover:
@@ -188,7 +188,17 @@ The app is available at **http://localhost:4200**. Set `ANGULAR_PORT` to change 
 docker compose -f infrastructure/development/docker/docker-compose.yml down
 ```
 
-The Dockerfile builds the production Angular bundle with Node.js 24, then copies it into an Nginx Alpine image. Nginx renders `nginx.conf` at startup so it can resolve upstreams at request time instead of failing when a service name is unavailable during startup. Auto DevOps sets the Helm Service and probe ports to `80`, matching the Nginx listener. `.gitlab/auto-deploy-values.yaml` selects the `public` ingress class and the `netbrasoft-com-br` cert-manager ClusterIssuer to request TLS certificates. The image defaults to the Compose service names; Auto DevOps sets environment-specific Garage and API upstreams through `K8S_SECRET_*_UPSTREAM` variables.
+The Dockerfile builds the production Angular bundle with Node.js 24, then copies it into an Nginx Alpine image. Nginx renders `nginx.conf` at startup so it can resolve upstreams at request time instead of failing when a service name is unavailable during startup.
+
+The storefront links to `/download/showcase-debug.apk`, proxied to the `ionic-apk` service. This is a debug APK, not a production release; see the [Ionic README](../../mobile/ionic/README.md#docker-debug-apk-download) for build and signing limitations.
+
+## Kubernetes deployment
+
+On the default branch, Auto DevOps deploys the frontend automatically to the `staging-showcase` namespace. The `production_manual` job is a manual deployment to the `showcase` namespace. The frontend is exposed at <https://staging-showcase.draaisma.tech> and <https://showcase.draaisma.tech>. Auto DevOps sets the Helm Service and probe ports to `80`, matching the Nginx listener. `.gitlab/auto-deploy-values.yaml` selects the `public` ingress class and the `netbrasoft-com-br` cert-manager ClusterIssuer for TLS.
+
+The infrastructure pipeline must deploy PostgreSQL and Garage in the target namespace before the frontend. Auto DevOps supplies environment-specific API and Garage upstreams through the `K8S_SECRET_*_UPSTREAM` variables. Nginx routes API requests to the backend ClusterIP Services and `/image/` requests to `showcase-garage.<namespace>.svc.cluster.local:3902`. The infrastructure pipeline creates and populates the `showcase-images` bucket.
+
+The APK download additionally requires the mobile pipeline's `ionic-apk` Service on port `80` in the frontend namespace. The frontend pipeline sets `K8S_SECRET_APK_UPSTREAM` to the Service's fully qualified Kubernetes DNS name for each environment. Nginx's runtime resolver does not apply Kubernetes DNS search domains, so a short service name is insufficient here. The Docker default `ionic-apk:80` remains suitable for Compose. The download returns an error when the Service is unavailable.
 
 The cart and catalogue filters are browser-only state persisted in `localStorage`; they are not sent to or stored by the backend.
 

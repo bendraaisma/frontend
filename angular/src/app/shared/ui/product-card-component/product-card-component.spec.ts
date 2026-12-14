@@ -41,10 +41,6 @@ describe('ProductCardComponent', () => {
   });
 
   describe('initial signal state', () => {
-    it('isClamped is false before any layout calculation', () => {
-      expect(component.isClamped()).toBe(false);
-    });
-
     it('isExpanded is false by default', () => {
       expect(component.isExpanded()).toBe(false);
     });
@@ -137,17 +133,12 @@ describe('ProductCardComponent', () => {
   });
 
   describe('show more / show less toggle button', () => {
-    it('is not rendered when isClamped is false and the card is collapsed', () => {
-      expect(fixture.debugElement.query(By.css('button.toggle'))).toBeNull();
-    });
-
-    it('is rendered and shows "Show more" when isClamped is true', () => {
-      component.isClamped.set(true);
-      fixture.detectChanges();
+    it('shows "Show more" when the description is collapsed', () => {
       const toggle: HTMLButtonElement = fixture.debugElement.query(
         By.css('button.toggle'),
       ).nativeElement;
       expect(toggle.textContent?.trim()).toBe('Show more');
+      expect(toggle.getAttribute('aria-expanded')).toBe('false');
     });
 
     it('shows "Show less" when the card is expanded', () => {
@@ -157,18 +148,10 @@ describe('ProductCardComponent', () => {
         By.css('button.toggle'),
       ).nativeElement;
       expect(toggle.textContent?.trim()).toBe('Show less');
-    });
-
-    it('is rendered when isExpanded is true regardless of isClamped', () => {
-      component.isClamped.set(false);
-      component.isExpanded.set(true);
-      fixture.detectChanges();
-      expect(fixture.debugElement.query(By.css('button.toggle'))).not.toBeNull();
+      expect(toggle.getAttribute('aria-expanded')).toBe('true');
     });
 
     it('calls toggleDescription() when clicked', () => {
-      component.isClamped.set(true);
-      fixture.detectChanges();
       const spy = vi.spyOn(component, 'toggleDescription');
       fixture.debugElement.query(By.css('button.toggle')).triggerEventHandler('click', null);
       expect(spy).toHaveBeenCalled();

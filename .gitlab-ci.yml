@@ -66,6 +66,7 @@ container_scanning:
 staging:
   variables:
     KUBE_NAMESPACE: "staging-showcase"
+    K8S_SECRET_APK_UPSTREAM: "ionic-apk.staging-showcase.svc.cluster.local:80"
     K8S_SECRET_GARAGE_UPSTREAM: "showcase-garage.staging-showcase.svc.cluster.local:3902"
     K8S_SECRET_SPRINGBOOT_UPSTREAM: "springboot.staging-showcase.svc.cluster.local:8080"
     K8S_SECRET_QUARKUS_UPSTREAM: "quarkus.staging-showcase.svc.cluster.local:8080"
@@ -81,6 +82,7 @@ staging:
 production:
   variables:
     KUBE_NAMESPACE: "showcase"
+    K8S_SECRET_APK_UPSTREAM: "ionic-apk.showcase.svc.cluster.local:80"
     K8S_SECRET_GARAGE_UPSTREAM: "showcase-garage.showcase.svc.cluster.local:3902"
     K8S_SECRET_SPRINGBOOT_UPSTREAM: "springboot.showcase.svc.cluster.local:8080"
     K8S_SECRET_QUARKUS_UPSTREAM: "quarkus.showcase.svc.cluster.local:8080"
@@ -96,6 +98,7 @@ production:
 production_manual:
   variables:
     KUBE_NAMESPACE: "showcase"
+    K8S_SECRET_APK_UPSTREAM: "ionic-apk.showcase.svc.cluster.local:80"
     K8S_SECRET_GARAGE_UPSTREAM: "showcase-garage.showcase.svc.cluster.local:3902"
     K8S_SECRET_SPRINGBOOT_UPSTREAM: "springboot.showcase.svc.cluster.local:8080"
     K8S_SECRET_QUARKUS_UPSTREAM: "quarkus.showcase.svc.cluster.local:8080"
