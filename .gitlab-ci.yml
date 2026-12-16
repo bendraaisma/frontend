@@ -7,6 +7,7 @@ variables:
   HELM_UPGRADE_EXTRA_ARGS: "--set service.externalPort=80 --set service.internalPort=80"
   KUBE_CONTEXT: "bernard/infrastructure:showcase"
   KUBE_INGRESS_BASE_DOMAIN: "showcase.draaisma.tech"
+  PUSH_REGISTRY: "gitlab-registry.gitlab.svc.cluster.local:5000"
   STAGING_ENABLED: "1"
 
 workflow:
@@ -26,13 +27,30 @@ build:
     DOCKERFILE_PATH: "angular/Dockerfile"
   services: []
   script:
-    - mkdir -p /kaniko/.docker
-    - echo "{\"auths\":{\"${CI_REGISTRY}\":{\"auth\":\"$(printf "%s:%s" "${CI_REGISTRY_USER}" "${CI_REGISTRY_PASSWORD}" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
+    - |
+      case "$CI_REGISTRY_IMAGE" in
+        "$CI_REGISTRY"/*) IMAGE_PATH="${CI_REGISTRY_IMAGE#"$CI_REGISTRY"/}" ;;
+        *) echo "CI_REGISTRY_IMAGE must start with CI_REGISTRY/." >&2; exit 1 ;;
+      esac
+      if [ -z "$IMAGE_PATH" ]; then
+        echo "CI_REGISTRY_IMAGE must contain a repository path." >&2
+        exit 1
+      fi
+      PUSH_IMAGE="${PUSH_REGISTRY}/${IMAGE_PATH}/${CI_COMMIT_REF_SLUG}"
+      AUTH="$(printf '%s:%s' "$CI_REGISTRY_USER" "$CI_REGISTRY_PASSWORD" | base64 | tr -d '\n')"
+      mkdir -p /kaniko/.docker
+      if [ "$PUSH_REGISTRY" = "$CI_REGISTRY" ]; then
+        printf '{"auths":{"%s":{"auth":"%s"}}}\n' "$CI_REGISTRY" "$AUTH" > /kaniko/.docker/config.json
+      else
+        printf '{"auths":{"%s":{"auth":"%s"},"%s":{"auth":"%s"}}}\n' "$CI_REGISTRY" "$AUTH" "$PUSH_REGISTRY" "$AUTH" > /kaniko/.docker/config.json
+      fi
     - /kaniko/executor
       --context "${CI_PROJECT_DIR}/angular"
       --dockerfile "${CI_PROJECT_DIR}/${DOCKERFILE_PATH}"
-      --destination "${CI_REGISTRY_IMAGE}/${CI_COMMIT_REF_SLUG}:${CI_COMMIT_SHA}"
+      --destination "${PUSH_IMAGE}:${CI_COMMIT_SHA}"
       --cache=true
+      --cache-repo "${PUSH_IMAGE}/cache"
+      --insecure-registry "${PUSH_REGISTRY}"
 
 test:
   image: node:24

@@ -1,0 +1,33 @@
+.product-detail {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: clamp(1rem, 4vw, 2.5rem);
+}
+
+.product-detail__back {
+  display: inline-block;
+  min-height: 44px;
+  color: #a63e13;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 44px;
+  text-decoration: none;
+}
+
+.product-detail__back:hover {
+  text-decoration: underline;
+}
+
+.product-detail h1 {
+  margin: 0.5rem 0 1rem;
+  color: var(--ee-navy);
+  font-size: 1.5rem;
+}
+
+.product-detail__state {
+  padding: 1rem;
+  border: 1px solid var(--ee-border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ee-text-muted);
+}

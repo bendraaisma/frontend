@@ -257,6 +257,24 @@ describe('ProductListComponent', () => {
       expect(component.selectedCategories()).toEqual([]);
     });
 
+    it('keeps valid saved categories and rejects non-string entries', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      localStorage.setItem('ee_selected_categories', JSON.stringify(['electronics', null, 2]));
+      await createComponent();
+      expect(component.selectedCategories()).toEqual(['electronics']);
+      expect(warn).toHaveBeenCalled();
+      warn.mockRestore();
+    });
+
+    it('rejects saved category data that is not an array', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      localStorage.setItem('ee_selected_categories', JSON.stringify({ category: 'electronics' }));
+      await createComponent();
+      expect(component.selectedCategories()).toEqual([]);
+      expect(warn).toHaveBeenCalled();
+      warn.mockRestore();
+    });
+
     it('persists the search query to localStorage when it changes', async () => {
       await createComponent();
       component.searchQuery.set('necklace');

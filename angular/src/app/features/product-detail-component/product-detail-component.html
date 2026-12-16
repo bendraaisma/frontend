@@ -1,0 +1,13 @@
+<section class="product-detail">
+  <a class="product-detail__back" routerLink="/">← Back to products</a>
+  @if (isLoading() && !product()) {
+    <p class="product-detail__state" role="status">Loading product...</p>
+  } @else if (product(); as item) {
+    <h1>Product details</h1>
+    <app-product-card [product]="item" />
+  } @else {
+    <p class="product-detail__state" role="alert">
+      {{ error() || 'This product is not available in the selected catalog.' }}
+    </p>
+  }
+</section>
