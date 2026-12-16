@@ -90,6 +90,7 @@ src/
 ├── app/
 │   ├── core/
 │   │   └── services/
+│   │       ├── ai-assistant-service.ts  # Backend-aware status and chat
 │   │       ├── cart-service.ts          # Cart state (signals + localStorage)
 │   │       └── product-service.ts       # Backend selection and product fetching
 │   ├── features/
@@ -134,7 +135,7 @@ nginx.conf                               # SPA routing and reverse proxy
 
 ## Running Locally (development)
 
-**Prerequisites:** Node.js 24, npm 11, and at least one backend API running. The selector defaults to Spring Boot, but you can choose any running API: Spring Boot (`http://localhost:8080`), Quarkus (`http://localhost:8081`), Micronaut (`http://localhost:8082`), Django (`http://localhost:8083`), FastAPI (`http://localhost:8084`), ASP.NET Core (`http://localhost:8085`), or NestJS (`http://localhost:8086`). Backend APIs need PostgreSQL, not Garage. Garage and its image importer are needed to display product images in Angular.
+**Prerequisites:** Node.js 24, npm 11, and at least one backend API running. The selector defaults to Spring Boot, but you can choose any running API: Spring Boot (`http://localhost:8080`), Quarkus (`http://localhost:8081`), Micronaut (`http://localhost:8082`), Django (`http://localhost:8083`), FastAPI (`http://localhost:8084`), ASP.NET Core (`http://localhost:8085`), or NestJS (`http://localhost:8086`). These are the Compose host ports expected by the development proxy; standalone services can use different ports and require their proxy targets to be updated. Compose backends use PostgreSQL; Django and FastAPI also support SQLite standalone. Garage and its image importer are needed to display product images in Angular.
 
 From the Showcase repository root, start all seven APIs, PostgreSQL, Garage, and the image importer to make every selector option and product image available:
 
@@ -167,6 +168,7 @@ The unit tests cover:
 
 - `CartService` — adding and changing quantities, remove/undo, totals, and localStorage persistence
 - `ProductService` — backend selection, refresh requests, and visible API errors
+- `AiAssistantService` and `ProductAssistantComponent` — backend-aware availability, chat, and product suggestions
 - `ProductListComponent` — loading state, search/category filtering, and filter persistence
 - `ProductCardComponent` — product rendering, ratings, add-to-cart, and expandable descriptions
 - `CartComponent` — visibility, quantity controls, totals, and remove/undo interactions
