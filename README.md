@@ -8,6 +8,12 @@ The Angular application and its local development, testing, and Docker instructi
 
 The backend APIs require PostgreSQL. To display product images in the Angular app, also run Garage and its image importer; the backend APIs themselves do not depend on Garage. The [Angular README](angular/README.md) includes the Compose command and complete frontend setup.
 
+## CI registry
+
+Kaniko pushes images and cache layers to `gitlab-registry.gitlab.svc.cluster.local:5000` by default. Override `PUSH_REGISTRY` with another HTTP registry address if needed. The runner must resolve and reach this Service, and it must use the same registry and storage as `CI_REGISTRY` because scans and deployments still pull via the public address.
+
+The internal connection uses unencrypted HTTP, exposing registry traffic and authentication tokens to the cluster network; use a trusted network or configure TLS and remove `--insecure-registry`. The runner must also reach the registry's authentication endpoint. Verify that upload and storage redirects do not send large uploads through the public proxy; GitLab's registry chart supports `registry.relativeurls` for relative upload URLs.
+
 ## Kubernetes deployment
 
 The frontend pipeline deploys to `staging-showcase` automatically on the default branch and offers `production_manual` for a manual deployment to `showcase`. The infrastructure deployment must be available in each namespace first. The frontend is exposed through the public ingress at <https://staging-showcase.draaisma.tech> and <https://showcase.draaisma.tech>. Its Nginx proxy sends API requests to the backend ClusterIP Services, image requests to Garage's web Service on port `3902`, and APK downloads to the mobile `ionic-apk` Service. See the [Ionic README](../mobile/ionic/README.md#kubernetes-deployment) for debug APK deployment and limitations.
