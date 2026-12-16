@@ -1,8 +1,10 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { vi } from 'vitest';
 import { App } from './app';
+import { AiAssistantService } from './core/services/ai-assistant-service';
 import type { ProductApiBackend } from './core/services/product-service';
 import { ProductService } from './core/services/product-service';
 import type { Product } from './models/product.model';
@@ -18,8 +20,10 @@ const MOCK_PRODUCT: Product = {
 };
 
 describe('App', () => {
+  const backend = signal<ProductApiBackend>('springboot');
   const productServiceMock = {
-    backend: signal<ProductApiBackend>('springboot'),
+    backend,
+    backendSelection: computed(() => ({ backend: backend() })),
     products: signal<Product[]>([]),
     isLoading: signal(false),
     error: signal<string | null>(null),
@@ -42,6 +46,13 @@ describe('App', () => {
       providers: [
         provideRouter([]),
         { provide: ProductService, useValue: productServiceMock },
+        {
+          provide: AiAssistantService,
+          useValue: {
+            getStatus: () => of({ available: false, status: 'DISABLED', message: null }),
+            chat: vi.fn(),
+          },
+        },
       ],
     }).compileComponents();
   });

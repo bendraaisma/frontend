@@ -18,8 +18,21 @@ function loadSearch(): string {
 function loadCategories(): string[] {
   try {
     const raw = localStorage.getItem(CATS_KEY);
-    return raw ? (JSON.parse(raw) as string[]) : [];
+    if (!raw) {
+      return [];
+    }
+    const stored: unknown = JSON.parse(raw);
+    if (!Array.isArray(stored)) {
+      console.warn('Saved category filters are invalid.');
+      return [];
+    }
+    const categories = stored.filter((category): category is string => typeof category === 'string');
+    if (categories.length !== stored.length) {
+      console.warn('Some saved category filters are invalid.');
+    }
+    return categories;
   } catch {
+    console.warn('Could not read saved category filters.');
     return [];
   }
 }

@@ -1,0 +1,141 @@
+@if (entryPointVisible()) {
+  <button
+    #launcher
+    type="button"
+    class="assistant-launcher"
+    [class.assistant-launcher--open]="isOpen()"
+    (click)="toggle()"
+    [attr.aria-expanded]="isOpen()"
+    aria-controls="assistant-panel"
+    aria-label="Ask AI about products"
+  >
+    <span aria-hidden="true">✦</span>
+    <span>Ask AI</span>
+    <span
+      class="assistant-launcher__indicator"
+      [class.assistant-launcher__indicator--online]="availability().available"
+      [class.assistant-launcher__indicator--busy]="availability().status === 'RATE_LIMITED'"
+    ></span>
+  </button>
+}
+
+@if (isOpen() && entryPointVisible()) {
+  <section id="assistant-panel" class="assistant-panel" role="dialog" aria-labelledby="assistant-title"
+    (keydown.escape)="close(); $event.stopPropagation()">
+    <header class="assistant-header">
+      <div class="assistant-header__icon" aria-hidden="true">✦</div>
+      <div class="assistant-header__copy">
+        <h2 id="assistant-title">Product Assistant</h2>
+        <p>AI-powered product discovery</p>
+      </div>
+      <button
+        class="assistant-header__new"
+        type="button"
+        (click)="startNewConversation()"
+        aria-label="Start a new conversation"
+        title="New conversation"
+      >
+        +
+      </button>
+      <button
+        #closeButton
+        class="assistant-header__close"
+        type="button"
+        (click)="close()"
+        aria-label="Close Product Assistant"
+      >
+        ×
+      </button>
+    </header>
+
+    <div class="assistant-status" [attr.data-status]="availability().status" role="status">
+      <span class="assistant-status__dot"></span>
+      <span>{{ statusLabel() }}</span>
+    </div>
+
+    <div #conversation class="assistant-conversation" aria-live="polite">
+      @if (messages().length === 0) {
+        <div class="assistant-welcome">
+          <div class="assistant-message assistant-message--assistant">{{ welcomeMessage }}</div>
+          <div class="assistant-prompts" aria-label="Suggested questions">
+            @for (prompt of suggestedPrompts; track prompt) {
+              <button type="button" (click)="usePrompt(prompt)" [disabled]="!availability().available">
+                {{ prompt }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      @for (message of messages(); track $index) {
+        <article class="assistant-turn" [class.assistant-turn--user]="message.role === 'user'">
+          <div
+            class="assistant-message"
+            [class.assistant-message--assistant]="message.role === 'assistant'"
+            [class.assistant-message--user]="message.role === 'user'"
+          >{{ message.content.trimStart() }}<time
+              [attr.datetime]="message.createdAt.toISOString()"
+            >{{ message.createdAt | date: 'shortTime' }}</time></div>
+          @if (message.products?.length) {
+            <div class="assistant-products">
+              @for (product of message.products; track product.id) {
+                <article class="assistant-product">
+                  <img [src]="productImage(product)" [alt]="product.title" loading="lazy" />
+                  <div class="assistant-product__body">
+                    <h3>{{ product.title }}</h3>
+                    <p class="assistant-product__description">{{ product.description }}</p>
+                    <div class="assistant-product__footer">
+                      <strong>{{ product.price | currency }}</strong>
+                      <a [routerLink]="['/products', product.id]" (click)="openProduct(message.backend)">
+                        View product ({{ backendLabels[message.backend] }})
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </article>
+      }
+
+      @if (statusMessage(); as message) {
+        <div class="assistant-message assistant-message--assistant assistant-availability-message"
+          [attr.data-status]="availability().status">{{ message.trim() }}</div>
+      }
+
+      @if (isSending()) {
+        <div class="assistant-message assistant-message--assistant assistant-typing" role="status">
+          <span></span><span></span><span></span>
+          <span class="visually-hidden">Product Assistant is thinking</span>
+        </div>
+      }
+    </div>
+
+    @if (error()) {
+      <p class="assistant-error" role="alert">{{ error() }}</p>
+    }
+
+    <form class="assistant-input" (ngSubmit)="send()">
+      <textarea
+        #input
+        [ngModel]="draft()"
+        (ngModelChange)="draft.set($event)"
+        (keydown)="onInputKeydown($event)"
+        name="message"
+        rows="2"
+        maxlength="2000"
+        placeholder="Ask me about our products..."
+        aria-label="Ask me about our products"
+        [disabled]="isSending() || !availability().available"
+      ></textarea>
+      <button
+        type="submit"
+        aria-label="Send message"
+        [disabled]="isSending() || !availability().available || !draft().trim()"
+      >
+        {{ isSending() ? '...' : 'Send' }}
+      </button>
+      <span class="assistant-input__hint">Enter to send · Shift+Enter for a new line</span>
+    </form>
+  </section>
+}
