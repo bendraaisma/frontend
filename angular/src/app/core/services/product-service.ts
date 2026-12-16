@@ -16,7 +16,11 @@ export const PRODUCT_API_BACKENDS = [
 
 export type ProductApiBackend = (typeof PRODUCT_API_BACKENDS)[number]['value'];
 
-const BACKEND_LABELS: Record<ProductApiBackend, string> = {
+export interface ProductBackendSelection {
+  readonly backend: ProductApiBackend;
+}
+
+export const BACKEND_LABELS: Record<ProductApiBackend, string> = {
   springboot: 'Spring Boot',
   quarkus: 'Quarkus',
   micronaut: 'Micronaut',
@@ -36,8 +40,10 @@ const BACKEND_LABELS: Record<ProductApiBackend, string> = {
 export class ProductService {
   private readonly http = inject(HttpClient);
   private activeRequest?: Subscription;
+  private readonly selection = signal<ProductBackendSelection>({ backend: 'springboot' });
 
-  readonly backend = signal<ProductApiBackend>('springboot');
+  readonly backendSelection = this.selection.asReadonly();
+  readonly backend = computed(() => this.selection().backend);
   readonly backendLabel = computed(() => BACKEND_LABELS[this.backend()]);
   readonly products = signal<Product[]>([]);
   readonly isLoading = signal(true);
@@ -53,7 +59,7 @@ export class ProductService {
       return;
     }
 
-    this.backend.set(backend);
+    this.selection.set({ backend });
     this.products.set([]);
     this.refresh();
   }
