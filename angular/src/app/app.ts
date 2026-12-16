@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { PRODUCT_API_BACKENDS, ProductService } from './core/services/product-service';
 import { CartComponent } from './shared/ui/cart-component/cart-component';
+import { ProductAssistantComponent } from './features/product-assistant-component/product-assistant-component';
 
 /**
  * Root application component.
@@ -10,7 +11,7 @@ import { CartComponent } from './shared/ui/cart-component/cart-component';
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, CartComponent],
+  imports: [RouterOutlet, CartComponent, ProductAssistantComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

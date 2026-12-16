@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { CartItem } from '../../models/cart-item.model';
 import { Product } from '../../models/product.model';
 import { CartService } from './cart-service';
+import { vi } from 'vitest';
 
 const PRODUCT_A: Product = {
   id: 1,
@@ -237,6 +238,29 @@ describe('CartService', () => {
       TestBed.configureTestingModule({});
       const freshService = TestBed.inject(CartService);
       expect(freshService.items()).toEqual([]);
+    });
+
+    it('keeps valid saved items and rejects malformed entries', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const valid = { ...PRODUCT_A, quantity: 2 };
+      localStorage.setItem('ee_cart_items', JSON.stringify([valid, { ...valid, quantity: -1 }, null]));
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({});
+
+      expect(TestBed.inject(CartService).items()).toEqual([valid]);
+      expect(warn).toHaveBeenCalled();
+      warn.mockRestore();
+    });
+
+    it('rejects saved cart data that is not an array', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      localStorage.setItem('ee_cart_items', JSON.stringify({ items: [] }));
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({});
+
+      expect(TestBed.inject(CartService).items()).toEqual([]);
+      expect(warn).toHaveBeenCalled();
+      warn.mockRestore();
     });
   });
 });

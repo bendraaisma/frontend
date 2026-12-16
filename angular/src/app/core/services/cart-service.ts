@@ -10,10 +10,43 @@ const CART_KEY = 'ee_cart_items';
 function loadCartItems(): CartItem[] {
   try {
     const raw = localStorage.getItem(CART_KEY);
-    return raw ? (JSON.parse(raw) as CartItem[]) : [];
+    if (!raw) {
+      return [];
+    }
+    const stored: unknown = JSON.parse(raw);
+    if (!Array.isArray(stored)) {
+      console.warn('Saved cart data is invalid.');
+      return [];
+    }
+    const items = stored.filter(isCartItem);
+    if (items.length !== stored.length) {
+      console.warn('Some saved cart items are invalid.');
+    }
+    return items;
   } catch {
+    console.warn('Could not read saved cart data.');
     return [];
   }
+}
+
+function isCartItem(value: unknown): value is CartItem {
+  if (typeof value !== 'object' || value === null
+      || !('id' in value) || !('title' in value) || !('price' in value)
+      || !('description' in value) || !('category' in value) || !('image' in value)
+      || !('quantity' in value) || !('rating' in value)
+      || typeof value.rating !== 'object' || value.rating === null
+      || !('rate' in value.rating) || !('count' in value.rating)) {
+    return false;
+  }
+  return typeof value.id === 'number' && Number.isFinite(value.id)
+    && typeof value.title === 'string'
+    && typeof value.price === 'number' && Number.isFinite(value.price) && value.price >= 0
+    && typeof value.description === 'string'
+    && typeof value.category === 'string'
+    && typeof value.image === 'string'
+    && typeof value.quantity === 'number' && Number.isSafeInteger(value.quantity) && value.quantity > 0
+    && typeof value.rating.rate === 'number' && Number.isFinite(value.rating.rate)
+    && typeof value.rating.count === 'number' && Number.isFinite(value.rating.count);
 }
 
 interface RemovedCartItem {

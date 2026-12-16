@@ -27,6 +27,7 @@ A single-page product catalogue built with **Angular 22**. Choose a backend API 
 │                                                             │
 │  ┌──────────────────────────────────────────────────────┐   │
 │  │  App shell (header backend picker + router outlet)   │   │
+│  │  ProductAssistantComponent (floating chat widget)    │   │
 │  │                                                      │   │
 │  │  ┌──────────────────────┐  ┌───────────────────────┐ │   │
 │  │  │  ProductListComponent│  │   CartComponent       │ │   │
@@ -51,15 +52,22 @@ A single-page product catalogue built with **Angular 22**. Choose a backend API 
  localhost:8080        localhost:8081    localhost:8082      localhost:8083   localhost:8084 localhost:8085  localhost:8086
 ```
 
-The header backend selector chooses which API supplies the catalogue. In Docker Compose, Nginx routes requests to the matching backend service on the shared network.
+The header backend selector chooses which API supplies the catalogue and Product Assistant.
+Spring Boot currently provides the Groq integration and product search tool; backends without a
+working AI status endpoint appear offline. Conversations remain visible when switching backends,
+and product links return to the backend that produced each result. A pending message is canceled
+when the selected backend changes. In Docker Compose, Nginx routes requests to the matching backend
+service on the shared network.
 
 ## Features
 
 - Browse products with images, prices, ratings, and review counts.
 - Switch between the Spring Boot, Quarkus, Micronaut, Django, FastAPI, ASP.NET Core, and NestJS APIs, refresh the catalogue, and see the selected backend's loading, result, or error status.
 - Search by product title and filter by one or more categories.
+- Open product details at `/products/:id`, using the selected backend's catalog.
 - Show product descriptions in up to three lines, with an option to expand or collapse them.
 - Add products to a cart, adjust quantities, and see line and cart totals.
+- Ask the Product Assistant questions about the selected backend's catalog; Spring Boot currently supports AI and displays matching catalog products in chat.
 - Remove a cart item and undo the most recent removal.
 - Persist cart contents and catalogue filters in `localStorage` across page reloads.
 
@@ -70,7 +78,7 @@ The header backend selector chooses which API supplies the catalogue. In Docker 
 | **State management** | Angular Signals — no NgRx, no BehaviourSubject boilerplate                                                                                       |
 | **Data fetching**    | `ProductService` uses Angular signals for the selected backend, product list, loading state, and request errors; refreshes cancel stale requests |
 | **Persistence**      | `CartService` and `ProductListComponent` both use `effect()` to write to `localStorage` whenever state changes, and read it back on construction |
-| **Routing**          | Single route (`''` → `ProductListComponent`); nginx is configured with `try_files` so deep links work after a page reload                        |
+| **Routing**          | Catalog (`''`) and product detail (`'products/:id'`) routes; nginx uses `try_files` so deep links work after a page reload                           |
 | **Styling**          | Global CSS custom properties (`--ee-*`) carry the Showcase brand tokens; each component uses `:host` scoped overrides                       |
 
 ---
@@ -82,9 +90,12 @@ src/
 ├── app/
 │   ├── core/
 │   │   └── services/
+│   │       ├── ai-assistant-service.ts  # Backend-aware status and chat
 │   │       ├── cart-service.ts          # Cart state (signals + localStorage)
 │   │       └── product-service.ts       # Backend selection and product fetching
 │   ├── features/
+│   │   ├── product-assistant-component/ # Floating product discovery assistant
+│   │   ├── product-detail-component/    # Catalog-backed product details
 │   │   └── product-list-component/      # Main catalogue page
 │   ├── models/
 │   │   ├── product.model.ts
@@ -124,7 +135,7 @@ nginx.conf                               # SPA routing and reverse proxy
 
 ## Running Locally (development)
 
-**Prerequisites:** Node.js 24, npm 11, and at least one backend API running. The selector defaults to Spring Boot, but you can choose any running API: Spring Boot (`http://localhost:8080`), Quarkus (`http://localhost:8081`), Micronaut (`http://localhost:8082`), Django (`http://localhost:8083`), FastAPI (`http://localhost:8084`), ASP.NET Core (`http://localhost:8085`), or NestJS (`http://localhost:8086`). Backend APIs need PostgreSQL, not Garage. Garage and its image importer are needed to display product images in Angular.
+**Prerequisites:** Node.js 24, npm 11, and at least one backend API running. The selector defaults to Spring Boot, but you can choose any running API: Spring Boot (`http://localhost:8080`), Quarkus (`http://localhost:8081`), Micronaut (`http://localhost:8082`), Django (`http://localhost:8083`), FastAPI (`http://localhost:8084`), ASP.NET Core (`http://localhost:8085`), or NestJS (`http://localhost:8086`). These are the Compose host ports expected by the development proxy; standalone services can use different ports and require their proxy targets to be updated. Compose backends use PostgreSQL; Django and FastAPI also support SQLite standalone. Garage and its image importer are needed to display product images in Angular.
 
 From the Showcase repository root, start all seven APIs, PostgreSQL, Garage, and the image importer to make every selector option and product image available:
 
@@ -157,6 +168,7 @@ The unit tests cover:
 
 - `CartService` — adding and changing quantities, remove/undo, totals, and localStorage persistence
 - `ProductService` — backend selection, refresh requests, and visible API errors
+- `AiAssistantService` and `ProductAssistantComponent` — backend-aware availability, chat, and product suggestions
 - `ProductListComponent` — loading state, search/category filtering, and filter persistence
 - `ProductCardComponent` — product rendering, ratings, add-to-cart, and expandable descriptions
 - `CartComponent` — visibility, quantity controls, totals, and remove/undo interactions
@@ -206,7 +218,7 @@ The cart and catalogue filters are browser-only state persisted in `localStorage
 
 ## Environment Configuration
 
-The frontend requests products from `/api/springboot/products`, `/api/quarkus/products`, `/api/micronaut/products`, `/api/django/products`, `/api/fast/products`, `/api/aspnet/products`, or `/api/nestjs/products`, depending on the selected backend. In development, `proxy.conf.json` forwards these paths to `localhost:8080` through `localhost:8086`. In Compose, Nginx forwards them to the `springboot`, `quarkus`, `micronaut`, `django`, `fast`, `aspnet`, and `nestjs` services.
+The frontend requests products from `/api/springboot/products`, `/api/quarkus/products`, `/api/micronaut/products`, `/api/django/products`, `/api/fast/products`, `/api/aspnet/products`, or `/api/nestjs/products`, depending on the selected backend. The environment files also configure AI base URLs as `/api/{backend}/ai`, with `/status` and `/chat` appended by the assistant service. In development, `proxy.conf.json` forwards these paths to `localhost:8080` through `localhost:8086`. In Compose, Nginx forwards them to the `springboot`, `quarkus`, `micronaut`, `django`, `fast`, `aspnet`, and `nestjs` services.
 
 | File                 | Used when                |
 | -------------------- | ------------------------ |
