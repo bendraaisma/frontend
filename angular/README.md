@@ -165,6 +165,9 @@ npm test
 
 # Generate coverage reports
 npm run test:coverage
+
+# Generate coverage and the JUnit report used by GitLab
+npm run test:coverage -- --configuration=ci
 ```
 
 Coverage includes TypeScript source files, including untested files, but excludes
@@ -172,6 +175,7 @@ specs and HTML templates. Output is written to `coverage/angular/`: open
 `index.html` for the HTML report, or use `lcov.info` and
 `cobertura-coverage.xml` for SonarQube and GitLab respectively. The CI test job
 publishes these reports and the line coverage percentage.
+The CI configuration also writes `test-results/junit.xml` for GitLab's Tests tab.
 
 The unit tests cover:
 

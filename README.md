@@ -20,6 +20,6 @@ The frontend pipeline deploys to `staging-showcase` automatically on the default
 
 ## SonarQube analysis
 
-The test job publishes the line coverage percentage, a Cobertura report for merge request annotations, and the HTML and LCOV reports as artifacts. The pipeline analyzes Angular as `${CI_PROJECT_PATH_SLUG}-angular` on the default branch when Angular or the CI configuration changes. The SonarQube job downloads the test job's LCOV report and imports it into the analysis. Analysis is non-blocking and does not wait for the quality gate. Community Build does not analyze other branches or merge requests.
+The test job publishes a JUnit report for the pipeline's Tests tab, the line coverage percentage, a Cobertura report for merge request annotations, and the HTML and LCOV reports as artifacts. The pipeline analyzes Angular as `${CI_PROJECT_PATH_SLUG}-angular` on the default branch when Angular or the CI configuration changes. The SonarQube job downloads the test job's LCOV report and imports it into the analysis. Analysis is non-blocking and does not wait for the quality gate. Community Build does not analyze other branches or merge requests.
 
 Configure `SONAR_HOST_URL` and a masked, protected `SONAR_TOKEN` in GitLab CI/CD variables, available to the default branch. The token must have permission to analyze the project and, if it does not already exist, to create it. The runner must reach SonarQube and the npm registry.

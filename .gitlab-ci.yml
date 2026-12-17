@@ -58,13 +58,14 @@ test:
     - cd angular
     - npm ci
   script:
-    - npm run test:coverage
+    - npm run test:coverage -- --configuration=ci
   rules:
     - when: on_success
   coverage: '/Lines\s*:\s*([\d.]+)%/'
   artifacts:
     when: always
     reports:
+      junit: angular/test-results/junit.xml
       coverage_report:
         coverage_format: cobertura
         path: angular/coverage/angular/cobertura-coverage.xml

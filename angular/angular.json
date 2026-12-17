@@ -78,6 +78,11 @@
             "coverageInclude": ["src/**/*.ts"],
             "coverageExclude": ["**/*.spec.ts"],
             "coverageReporters": ["text-summary", "html", "lcovonly", "cobertura"]
+          },
+          "configurations": {
+            "ci": {
+              "reporters": ["default", ["junit", { "outputFile": "test-results/junit.xml" }]]
+            }
           }
         },
         "lint": {
