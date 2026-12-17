@@ -162,7 +162,16 @@ The Angular dev server proxies `/api/springboot/**`, `/api/quarkus/**`, `/api/mi
 ```bash
 # Run all unit tests once (Vitest)
 npm test
+
+# Generate coverage reports
+npm run test:coverage
 ```
+
+Coverage includes TypeScript source files, including untested files, but excludes
+specs and HTML templates. Output is written to `coverage/angular/`: open
+`index.html` for the HTML report, or use `lcov.info` and
+`cobertura-coverage.xml` for SonarQube and GitLab respectively. The CI test job
+publishes these reports and the line coverage percentage.
 
 The unit tests cover:
 
