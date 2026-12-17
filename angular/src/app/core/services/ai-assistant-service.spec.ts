@@ -44,9 +44,13 @@ describe('AiAssistantService', () => {
     environment.aiApi.quarkus = '/custom/assistant';
     try {
       service.getStatus('quarkus').subscribe();
-      http.expectOne('/custom/assistant/status').flush({ available: true, status: 'ONLINE', message: null });
+      const statusRequest = http.expectOne('/custom/assistant/status');
+      expect(statusRequest.request.method).toBe('GET');
+      statusRequest.flush({ available: true, status: 'ONLINE', message: null });
       service.chat('quarkus', []).subscribe();
-      http.expectOne('/custom/assistant/chat').flush({ message: { role: 'assistant', content: 'Hello' }, products: [] });
+      const chatRequest = http.expectOne('/custom/assistant/chat');
+      expect(chatRequest.request.method).toBe('POST');
+      chatRequest.flush({ message: { role: 'assistant', content: 'Hello' }, products: [] });
     } finally {
       environment.aiApi.quarkus = original;
     }
