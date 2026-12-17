@@ -17,3 +17,9 @@ The internal connection uses unencrypted HTTP, exposing registry traffic and aut
 ## Kubernetes deployment
 
 The frontend pipeline deploys to `staging-showcase` automatically on the default branch and offers `production_manual` for a manual deployment to `showcase`. The infrastructure deployment must be available in each namespace first. The frontend is exposed through the public ingress at <https://staging-showcase.draaisma.tech> and <https://showcase.draaisma.tech>. Its Nginx proxy sends API requests to the backend ClusterIP Services, image requests to Garage's web Service on port `3902`, and APK downloads to the mobile `ionic-apk` Service. See the [Ionic README](../mobile/ionic/README.md#kubernetes-deployment) for debug APK deployment and limitations.
+
+## SonarQube analysis
+
+The pipeline analyzes Angular as `${CI_PROJECT_PATH_SLUG}-angular` on the default branch when Angular or the CI configuration changes. Analysis is non-blocking, does not wait for the quality gate, and does not import test coverage. Community Build does not analyze other branches or merge requests.
+
+Configure `SONAR_HOST_URL` and a masked, protected `SONAR_TOKEN` in GitLab CI/CD variables, available to the default branch. The token must have permission to analyze the project and, if it does not already exist, to create it. The runner must reach SonarQube and the npm registry.
