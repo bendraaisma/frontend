@@ -171,6 +171,13 @@ describe('App', () => {
     expect(fixture.nativeElement.querySelector('app-cart')).not.toBeNull();
   });
 
+  it('links to the API Explorer', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const link: HTMLAnchorElement = fixture.nativeElement.querySelector('.ee-header__explorer');
+    expect(link.getAttribute('href')).toBe('/api-explorer/');
+  });
+
   it('includes the router outlet for page navigation', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();

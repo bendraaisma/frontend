@@ -1,4 +1,32 @@
 {
+  "/api-explorer-spec/springboot": {
+    "target": "http://localhost:8080",
+    "pathRewrite": { "^/api-explorer-spec/springboot": "/v3/api-docs" }
+  },
+  "/api-explorer-spec/quarkus": {
+    "target": "http://localhost:8081",
+    "pathRewrite": { "^/api-explorer-spec/quarkus": "/q/openapi?format=json" }
+  },
+  "/api-explorer-spec/micronaut": {
+    "target": "http://localhost:8082",
+    "pathRewrite": { "^/api-explorer-spec/micronaut": "/swagger/showcase-product-catalogue-api-1.2.0.json" }
+  },
+  "/api-explorer-spec/django": {
+    "target": "http://localhost:8083",
+    "pathRewrite": { "^/api-explorer-spec/django": "/openapi.json" }
+  },
+  "/api-explorer-spec/fast": {
+    "target": "http://localhost:8084",
+    "pathRewrite": { "^/api-explorer-spec/fast": "/openapi.json" }
+  },
+  "/api-explorer-spec/aspnet": {
+    "target": "http://localhost:8085",
+    "pathRewrite": { "^/api-explorer-spec/aspnet": "/openapi/v1.json" }
+  },
+  "/api-explorer-spec/nestjs": {
+    "target": "http://localhost:8086",
+    "pathRewrite": { "^/api-explorer-spec/nestjs": "/openapi.json" }
+  },
   "/download/**": {
     "target": "http://localhost:8087",
     "secure": false,

@@ -23,6 +23,16 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "swagger-ui.css",
+                "input": "node_modules/swagger-ui-dist",
+                "output": "api-explorer/vendor"
+              },
+              {
+                "glob": "swagger-ui-bundle.js",
+                "input": "node_modules/swagger-ui-dist",
+                "output": "api-explorer/vendor"
               }
             ],
             "styles": ["src/styles.css"]

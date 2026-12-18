@@ -13,7 +13,7 @@ import {
   AiAvailability,
   AiAvailabilityStatus,
   AiChatMessage,
-  AiProduct,
+  AiCatalogProduct,
 } from '../../core/services/ai-assistant-service';
 import {
   BACKEND_LABELS, ProductApiBackend, ProductBackendSelection, ProductService,
@@ -22,7 +22,7 @@ import {
 interface ConversationEntry extends AiChatMessage {
   createdAt: Date;
   backend: ProductApiBackend;
-  products?: AiProduct[];
+  products?: AiCatalogProduct[];
 }
 
 const OFFLINE: AiAvailability = {
@@ -225,7 +225,7 @@ export class ProductAssistantComponent {
     }
   }
 
-  productImage(product: AiProduct): string {
+  productImage(product: AiCatalogProduct): string {
     const baseUrl = environment.imageBaseUrl.endsWith('/')
       ? environment.imageBaseUrl
       : `${environment.imageBaseUrl}/`;

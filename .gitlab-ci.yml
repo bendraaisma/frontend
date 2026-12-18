@@ -59,6 +59,7 @@ test:
     - npm ci
   script:
     - npm run test:coverage -- --configuration=ci
+    - npm run test:explorer
   rules:
     - when: on_success
   coverage: '/Lines\s*:\s*([\d.]+)%/'

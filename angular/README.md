@@ -70,6 +70,17 @@ service on the shared network.
 - Ask the Product Assistant questions about the selected backend's catalog; Spring Boot currently supports AI and displays matching catalog products in chat.
 - Remove a cart item and undo the most recent removal.
 - Persist cart contents and catalogue filters in `localStorage` across page reloads.
+- Explore each backend's OpenAPI document and send requests through the same-origin API Explorer.
+
+### API Explorer
+
+Open `/api-explorer/` from the Showcase header or directly at
+`http://localhost:4200/api-explorer/`. Select a running backend to load its OpenAPI document;
+Swagger UI's **Try it out** routes requests to that backend through the existing API proxy.
+The development server expects the backend host ports listed below, while the production Nginx
+uses the configured upstream service addresses. If a backend is unavailable, the explorer shows
+an error without preventing selection of another backend. Spring Boot's AI endpoints appear
+only in its document.
 
 ### Key design decisions
 
@@ -154,6 +165,7 @@ npm start
 ```
 
 The Angular dev server proxies `/api/springboot/**`, `/api/quarkus/**`, `/api/micronaut/**`, `/api/django/**`, `/api/fast/**`, `/api/aspnet/**`, and `/api/nestjs/**` to their corresponding APIs, rewriting each path to the matching backend's `/api/**` endpoint. It also proxies `/image/**` to Garage and `/download/**` to the Ionic APK service on `localhost:8087`. Start `ionic-apk` separately in Compose if the download is needed during development. API and image requests stay same-origin; `imageBaseUrl` resolves relative image paths under `/image/`.
+The `/api-explorer-spec/` proxy routes retrieve the corresponding backend's OpenAPI document.
 
 ---
 

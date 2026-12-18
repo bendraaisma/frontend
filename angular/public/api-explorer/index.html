@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Showcase API Explorer</title>
+  <link rel="stylesheet" href="/api-explorer/vendor/swagger-ui.css">
+  <link rel="stylesheet" href="/api-explorer/explorer.css">
+</head>
+<body>
+  <header>
+    <a href="/">Showcase</a>
+    <h1>API Explorer</h1>
+    <label for="backend">Backend implementation</label>
+    <select id="backend">
+      <option value="springboot">Java / Spring Boot</option>
+      <option value="quarkus">Java / Quarkus</option>
+      <option value="micronaut">Java / Micronaut</option>
+      <option value="django">Python / Django</option>
+      <option value="fast">Python / FastAPI</option>
+      <option value="aspnet">C# / ASP.NET Core</option>
+      <option value="nestjs">Node.js / NestJS</option>
+    </select>
+    <p>Explore the shared catalogue API and implementation-specific endpoints.</p>
+  </header>
+  <p id="status" role="status" aria-live="polite"></p>
+  <div id="swagger-ui"></div>
+  <script src="/api-explorer/vendor/swagger-ui-bundle.js"></script>
+  <script type="module" src="/api-explorer/explorer.mjs"></script>
+</body>
+</html>

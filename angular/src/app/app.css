@@ -88,6 +88,12 @@
   color: #ffd2c2;
 }
 
+.ee-header__explorer {
+  color: #fff;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
 main {
   display: block;
   max-width: 1440px;
@@ -148,5 +154,10 @@ main {
   .ee-header__status {
     grid-column: 1 / -1;
     grid-row: 3;
+  }
+
+  .ee-header__explorer {
+    grid-column: 1 / -1;
+    grid-row: 4;
   }
 }
