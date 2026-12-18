@@ -78,6 +78,32 @@ describe('App', () => {
     expect(el?.textContent).toContain('Product Demo');
   });
 
+  it('labels the backend implementation selector', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('label[for="backend-select"]').textContent)
+      .toBe('Backend implementation');
+    expect(fixture.nativeElement.querySelector('#backend-select').getAttribute('aria-label'))
+      .toBe('Select backend implementation');
+  });
+
+  it('shows the language and framework for each backend option', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('#backend-select');
+    expect(Array.from(select.options, (option) => [option.value, option.textContent?.trim()])).toEqual([
+      ['springboot', 'Java / Spring Boot'],
+      ['quarkus', 'Java / Quarkus'],
+      ['micronaut', 'Java / Micronaut'],
+      ['django', 'Python / Django'],
+      ['fast', 'Python / FastAPI'],
+      ['aspnet', 'C# / ASP.NET Core'],
+      ['nestjs', 'Node.js / NestJS'],
+    ]);
+  });
+
   it('selects a backend from the header and starts a refresh', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();

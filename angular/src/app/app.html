@@ -6,16 +6,16 @@
       <span class="ee-header__product">Product Demo</span>
     </div>
     <div class="ee-header__controls">
-      <label class="ee-header__backend-label" for="backend-select">Backend</label>
+      <label class="ee-header__backend-label" for="backend-select">Backend implementation</label>
       <select
         id="backend-select"
         class="ee-header__backend-select"
         [value]="backend()"
         (change)="onBackendChange($event)"
-        aria-label="Select product API backend"
+        aria-label="Select backend implementation"
       >
         @for (option of backendOptions; track option.value) {
-          <option [value]="option.value">{{ option.label }}</option>
+          <option [value]="option.value">{{ option.language }} / {{ option.label }}</option>
         }
       </select>
       <button
