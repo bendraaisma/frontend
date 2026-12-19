@@ -97,6 +97,22 @@ sonar_angular:
         - .gitlab-ci.yml
         - angular/**/*
 
+snyk_angular:
+  stage: test
+  image: node:24
+  allow_failure: true
+  needs: []
+  script:
+    - ': "${SNYK_TOKEN:?Set SNYK_TOKEN in GitLab CI/CD variables}"'
+    - cd angular
+    - npm ci
+    - npx --yes --package=snyk@1.1310.0 snyk monitor --file=package.json --project-name="${CI_PROJECT_PATH_SLUG}-angular" --remote-repo-url="$CI_PROJECT_URL"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - .gitlab-ci.yml
+        - angular/**/*
+
 code_quality:
   image: node:22-alpine
   variables:

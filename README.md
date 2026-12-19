@@ -23,3 +23,12 @@ The frontend pipeline deploys to `staging-showcase` automatically on the default
 The test job publishes a JUnit report for the pipeline's Tests tab, the line coverage percentage, a Cobertura report for merge request annotations, and the HTML and LCOV reports as artifacts. The pipeline analyzes Angular as `${CI_PROJECT_PATH_SLUG}-angular` on the default branch when Angular or the CI configuration changes. The SonarQube job downloads the test job's LCOV report and imports it into the analysis. Analysis is non-blocking and does not wait for the quality gate. Community Build does not analyze other branches or merge requests.
 
 Configure `SONAR_HOST_URL` and a masked, protected `SONAR_TOKEN` in GitLab CI/CD variables, available to the default branch. The token must have permission to analyze the project and, if it does not already exist, to create it. The runner must reach SonarQube and the npm registry.
+
+## Snyk monitoring
+
+The default-branch pipeline monitors Angular's production dependencies as
+`${CI_PROJECT_PATH_SLUG}-angular`, matching SonarQube, when
+Angular or the CI configuration changes. The job is non-blocking; inspect job warnings for
+failures. Configure a masked, protected `SNYK_TOKEN` GitLab CI/CD variable and optionally
+`SNYK_CFG_ORG` to select the Snyk organization. The runner needs access to Snyk and npm.
+The named scan can create a new project rather than rename an existing CLI project.
